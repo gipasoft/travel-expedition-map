@@ -26,7 +26,7 @@ estrae una copia di lavoro nella directory dei dati generati.
 - Formato: A2 orizzontale, 594 x 420 mm.
 - Lingua: italiano; i nomi propri ufficiali possono restare in inglese.
 - Periodo: 7-28 ottobre 2026, 22 giorni inclusivi.
-- Statistiche: circa 5000 km, 4 stati, 8 parchi e aree naturali, 21 pernottamenti.
+- Statistiche: circa 5000 km, 4 stati, 7 National Parks + Monument Valley Tribal Park, 21 pernottamenti.
 - Direzione visiva: Expedition classica.
 - Palette: fondo avorio, territorio sabbia e verde-grigio, itinerario rosso
   mattone, tappe principali gialle, pannello laterale antracite.
@@ -51,12 +51,26 @@ Le tappe sono numerate in questo ordine invariabile:
 12. Yosemite
 13. Sequoia
 14. San Francisco
-15. Morro Bay
+15. Big Sur / Morro Bay
 16. Los Angeles
 
 La pipeline associa ogni tappa al Point KMZ più pertinente. Per una tappa senza
 un Point esatto, usa coordinate esplicite e documentate nel file di configurazione.
 L'origine della coordinata, `kmz` oppure `config`, compare nel report dei dati.
+
+
+
+## Landmark in evidenza
+
+- Golden Gate Bridge
+- Alcatraz
+- Bixby Bridge
+- McWay Falls
+- Horseshoe Bend
+- Antelope Canyon
+- Sphere Las Vegas
+- Half Dome
+- General Sherman Tree
 
 ## Architettura
 
@@ -89,11 +103,11 @@ agli elementi originali.
 `geodata` prepara una base reale da Natural Earth e OpenStreetMap, limitata a
 California, Nevada, Arizona e Utah e a un margine sufficiente intorno al viaggio.
 La base comprende almeno confini statali, costa, principali corpi idrici, rete
-stradale selezionata e centri abitati rilevanti. Un hillshade leggero e
-georeferenziato puo essere incorporato come unico livello raster; dati, percorso,
-simboli, confini, testi e interfaccia editoriale restano vettoriali.
+stradale selezionata e centri abitati rilevanti. L'hillshade e fortemente
+raccomandato; dati, percorso, simboli, confini, testi e interfaccia editoriale
+restano vettoriali.
 
-Le attribuzioni richieste dalle fonti compaiono nel margine inferiore del poster.
+Le attribuzioni richieste dalle fonti compaiono nel margine inferiore output poster.
 
 ### Proiezione e misure
 
@@ -122,22 +136,48 @@ I gruppi principali hanno ID leggibili per facilitarne la modifica:
 Il percorso usa una linea rosso mattone con bordo chiaro. Le 16 tappe usano
 cerchi gialli numerati. Le sei categorie secondarie hanno simboli distinti e una
 legenda coerente. Le etichette vengono posizionate con una strategia automatica
-di riduzione delle collisioni e con override manuali nel file di configurazione.
+di riduzione delle collisioni e con override manuali nel file di configurazione,
+rispettando la seguente priorita:
+
+#### Priorita etichette
+
+1. National Parks
+2. Main itinerary stops
+3. Scenic landmarks
+4. Hotels
 
 ### Pannello e timeline
 
 Il pannello antracite contiene titolo, sottotitolo, date, cinque statistiche,
 legenda e note cartografiche. La timeline sintetica e disposta su due righe e
-mostra le 16 tappe in sequenza tra il 7 e il 28 ottobre. Non assegna date puntuali
-alle singole tappe, poiche il KMZ non fornisce un calendario completo verificabile.
+mostra le 16 tappe in sequenza tra il 7 e il 28 ottobre.
+
+#### Date puntuali
+
+07 Los Angeles
+09 Joshua Tree
+11 Grand Canyon
+13 Monument Valley
+14 Page
+15 Bryce
+16 Zion
+17 Las Vegas
+18 Death Valley
+20 Yosemite
+22 Sequoia
+23 San Francisco
+26 Big Sur
+27 Los Angeles
 
 ### Esportazione
 
 `export` conserva l'SVG come formato master e produce:
 
 - `output/usa-ovest-expedition-map.svg`;
-- `output/usa-ovest-expedition-map.pdf`;
-- `output/usa-ovest-expedition-map.png`.
+- `output/usa-ovest-expedition-map-a2.pdf`;
+- `output/usa-ovest-expedition-map-a3.pdf`;
+- `output/usa-ovest-expedition-map.png`;
+- `output/usa-ovest-expedition-map-web.png`.
 
 Il PDF mantiene la pagina A2. Il PNG viene renderizzato ad alta risoluzione per
 anteprima e stampa, con dimensione definita nella configurazione. I font aperti
