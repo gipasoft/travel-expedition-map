@@ -1,0 +1,87 @@
+{
+  "expected_counts": {
+    "folders": 7,
+    "placemarks": 57,
+    "points": 54,
+    "line_strings": 3
+  },
+  "folder_categories": {
+    "Hotel": "pernottamento",
+    "Parchi": "parco",
+    "Trekking": "trekking",
+    "Scenic Drive": "scenic_drive"
+  },
+  "name_categories": {
+    "Los Angeles": "citta",
+    "Los Angeles, California, Stati Uniti": "citta",
+    "Page, Arizona, Stati Uniti": "citta",
+    "Las Vegas": "citta",
+    "Lee Vining, California, Stati Uniti": "citta",
+    "San Francisco, California, Stati Uniti": "citta",
+    "Half Moon Bay, California, Stati Uniti": "citta",
+    "Monterey, California, Stati Uniti": "citta",
+    "Joshua Tree": "parco",
+    "Grand Canyon South Rim": "parco",
+    "Monument Valley, Arizona, Stati Uniti": "parco",
+    "Parco nazionale del Bryce Canyon": "parco",
+    "Bryce Canyon National Park, Utah, Stati Uniti": "parco",
+    "Death Valley, California, Stati Uniti": "parco",
+    "Sequoia National Park, California, Stati Uniti": "parco",
+    "Tioga Road": "scenic_drive",
+    "Econo Lodge Hurricane Zion Park Area, West State Street, Hurricane, Utah, Stati Uniti": "pernottamento",
+    "Curry Village, Yosemite Valley, California, Stati Uniti": "pernottamento"
+  },
+  "keyword_categories": {
+    "trail": "trekking",
+    "road": "scenic_drive",
+    "highway": "scenic_drive",
+    "route 66": "scenic_drive",
+    "national park": "parco",
+    "parco nazionale": "parco"
+  },
+  "stops": [
+    {"name": "Los Angeles", "source_names": ["Los Angeles", "Los Angeles, California, Stati Uniti"]},
+    {"name": "Joshua Tree", "source_names": ["Joshua Tree", "Joshua Tree National Park"]},
+    {"name": "Kingman", "source_names": ["Kingman"], "fallback": [-114.0530, 35.1894]},
+    {"name": "Grand Canyon", "source_names": ["Grand Canyon South Rim", "Parco nazionale del Grand Canyon"]},
+    {"name": "Monument Valley", "source_names": ["Monument Valley, Arizona, Stati Uniti"]},
+    {"name": "Page", "source_names": ["Page, Arizona, Stati Uniti"]},
+    {"name": "Bryce", "source_names": ["Parco nazionale del Bryce Canyon", "Bryce Canyon National Park, Utah, Stati Uniti"]},
+    {"name": "Zion", "source_names": ["Parco nazionale di Zion"]},
+    {"name": "Las Vegas", "source_names": ["Las Vegas"]},
+    {"name": "Death Valley", "source_names": ["Death Valley, California, Stati Uniti", "Punti notevoli della Valle della Morte"]},
+    {"name": "Bridgeport / Lee Vining", "source_names": ["Lee Vining, California, Stati Uniti"]},
+    {"name": "Yosemite", "source_names": ["Parco nazionale di Yosemite", "Curry Village, Yosemite Valley, California, Stati Uniti"]},
+    {"name": "Sequoia", "source_names": ["Parco nazionale di Sequoia", "Sequoia National Park, California, Stati Uniti"]},
+    {"name": "San Francisco", "source_names": ["San Francisco, California, Stati Uniti"]},
+    {"name": "Big Sur / Morro Bay", "source_names": ["Morro Bay"], "fallback": [-120.8499, 35.3658]},
+    {"name": "Los Angeles", "source_names": ["Los Angeles, California, Stati Uniti", "Los Angeles"]}
+  ],
+  "highlights": [
+    {"name": "Golden Gate Bridge", "source_names": ["Golden Gate Bridge"], "fallback": [-122.4783, 37.8199]},
+    {"name": "Alcatraz", "source_names": ["Alcatraz"], "fallback": [-122.4230, 37.8267]},
+    {"name": "Bixby Bridge", "source_names": ["Bixby Creek Bridge, California 1, Monterey, California, Stati Uniti"]},
+    {"name": "McWay Falls", "source_names": ["McWay Falls, California, Stati Uniti"]},
+    {"name": "Horseshoe Bend", "source_names": ["Horseshoe Bend"], "fallback": [-111.5104, 36.8792]},
+    {"name": "Antelope Canyon", "source_names": ["Antelope Canyon"], "fallback": [-111.3743, 36.8619]},
+    {"name": "Sphere Las Vegas", "source_names": ["Sphere Las Vegas"], "fallback": [-115.1776, 36.1205]},
+    {"name": "Half Dome", "source_names": ["Half Dome"], "fallback": [-119.5332, 37.7459]},
+    {"name": "General Sherman Tree", "source_names": ["General Sherman Tree"], "fallback": [-118.7519, 36.5817]}
+  ],
+  "timeline": [
+    {"date": "2026-10-07", "stop": "Los Angeles"},
+    {"date": "2026-10-09", "stop": "Joshua Tree"},
+    {"date": "2026-10-11", "stop": "Grand Canyon"},
+    {"date": "2026-10-13", "stop": "Monument Valley"},
+    {"date": "2026-10-14", "stop": "Page"},
+    {"date": "2026-10-15", "stop": "Bryce"},
+    {"date": "2026-10-16", "stop": "Zion"},
+    {"date": "2026-10-17", "stop": "Las Vegas"},
+    {"date": "2026-10-18", "stop": "Death Valley"},
+    {"date": "2026-10-20", "stop": "Yosemite"},
+    {"date": "2026-10-22", "stop": "Sequoia"},
+    {"date": "2026-10-23", "stop": "San Francisco"},
+    {"date": "2026-10-26", "stop": "Big Sur / Morro Bay"},
+    {"date": "2026-10-27", "stop": "Los Angeles"}
+  ]
+}
