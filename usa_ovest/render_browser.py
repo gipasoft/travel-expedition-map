@@ -94,8 +94,8 @@ def render_svg_to_png(
 ) -> Path:
     svg_markup = Path(svg_path).read_text(encoding="utf-8")
     html_path = Path(png_path).with_suffix(".png.html")
-    html_path.write_text(png_wrapper_html(svg_markup), encoding="utf-8")
     try:
+        html_path.write_text(png_wrapper_html(svg_markup), encoding="utf-8")
         runner(png_command(browser, html_path, Path(png_path).resolve(), scale))
     finally:
         html_path.unlink(missing_ok=True)
@@ -111,8 +111,8 @@ def render_svg_to_pdf(
 ) -> Path:
     svg_markup = Path(svg_path).read_text(encoding="utf-8")
     html_path = Path(pdf_path).with_suffix(".pdf.html")
-    html_path.write_text(pdf_wrapper_html(svg_markup), encoding="utf-8")
     try:
+        html_path.write_text(pdf_wrapper_html(svg_markup), encoding="utf-8")
         runner(pdf_command(browser, html_path, Path(pdf_path).resolve()))
     finally:
         html_path.unlink(missing_ok=True)
