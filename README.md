@@ -38,3 +38,52 @@ python -m usa_ovest `
 ```
 
 Run all tests with `python -m unittest discover -s tests -v`.
+
+## Generate the Phase 2 technical map
+
+```powershell
+python -m usa_ovest `
+  --kmz "C:\Users\giorg\Downloads\USA Ovest - Ottobre 2026.kmz" `
+  --config config\trip.json `
+  --output output\data `
+  --technical-map `
+  --geodata-cache data\cache\natural-earth `
+  --map-output output
+```
+
+The command downloads and caches the required Natural Earth datasets on first
+run, reprojects the basemap, KMZ routes, stops, and highlights to EPSG:5070, and
+writes:
+
+- `output/map-technical.svg`;
+- `output/map-technical.pdf`;
+- `output/map-technical.png`.
+
+The technical map is intentionally plain: state boundaries, Pacific coastline,
+lakes, rivers, major cities, route LineStrings, numbered stops, and highlights
+only. Artistic styling, sidebar layout, and final poster composition remain out
+of scope for Phase 2.
+
+## Generate the Phase 3 expedition poster
+
+```powershell
+python -m usa_ovest `
+  --kmz "C:\Users\giorg\Downloads\USA Ovest - Ottobre 2026.kmz" `
+  --config config\trip.json `
+  --output output\data `
+  --poster-map `
+  --geodata-cache data\cache\natural-earth `
+  --map-output output
+```
+
+The Phase 3 poster keeps the Phase 2 geographic foundation, projection, KMZ
+routes, stops, and highlights, then builds an A2 landscape editorial layout
+with a parchment background, route hierarchy, sidebar statistics, legend, and
+timeline. It writes:
+
+- `output/map-poster.svg`;
+- `output/map-poster.pdf`;
+- `output/map-poster.png`.
+
+Use both `--technical-map` and `--poster-map` in the same command to generate
+the Phase 2 technical map and Phase 3 poster together.

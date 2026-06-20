@@ -83,5 +83,26 @@
     {"date": "2026-10-23", "stop": "San Francisco"},
     {"date": "2026-10-26", "stop": "Big Sur / Morro Bay"},
     {"date": "2026-10-27", "stop": "Los Angeles"}
-  ]
+  ],
+  "technical_labels": [
+    {
+      "name": "Yosemite National Park",
+      "kind": "national_park",
+      "priority": 95,
+      "fallback": [-119.5383, 37.8651]
+    }
+  ],
+  "label_overrides": {
+    "San Francisco": {"dx": -115, "dy": -5, "anchor": "end"},
+    "Golden Gate Bridge": {"dx": -125, "dy": -45, "anchor": "end"},
+    "Alcatraz": {"dx": 90, "dy": 25, "anchor": "start"},
+    "Las Vegas": {"dx": 95, "dy": -28, "anchor": "start"},
+    "Sphere Las Vegas": {"dx": 100, "dy": 20, "anchor": "start"},
+    "Horseshoe Bend": {"dx": 95, "dy": -38, "anchor": "start"},
+    "Antelope Canyon": {"dx": 100, "dy": 30, "anchor": "start"},
+    "Half Dome": {"dx": 95, "dy": 42, "anchor": "start"},
+    "Yosemite National Park": {"dx": -115, "dy": -30, "anchor": "end"},
+    "General Sherman Tree": {"dx": 80, "dy": 30, "anchor": "start"},
+    "McWay Falls": {"dx": -95, "dy": 24, "anchor": "end"}
+  }
 }

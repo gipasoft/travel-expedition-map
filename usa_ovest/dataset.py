@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from .classification import normalize_name
-from .config import LocationDefinition, TimelineEntry, TripConfig
+from .config import LabelOverride, LocationDefinition, TechnicalLabelDefinition, TimelineEntry, TripConfig
 from .models import ClassifiedPlacemark, Coordinate, ParsedKml, Placemark
 
 
@@ -40,6 +40,8 @@ class TripDataset:
     highlights: tuple[ResolvedHighlight, ...]
     timeline: tuple[TimelineEntry, ...]
     warnings: tuple[str, ...]
+    technical_labels: tuple[TechnicalLabelDefinition, ...] = ()
+    label_overrides: dict[str, LabelOverride] | None = None
 
 
 def _source_counts(parsed: ParsedKml) -> dict[str, int]:
@@ -153,4 +155,6 @@ def build_dataset(
         highlights=tuple(highlights),
         timeline=config.timeline,
         warnings=warnings,
+        technical_labels=config.technical_labels,
+        label_overrides=config.label_overrides or {},
     )

@@ -7,8 +7,11 @@ from pathlib import Path
 from .classification import classify_placemarks
 from .config import ConfigError, load_config
 from .dataset import DatasetError, TripDataset, build_dataset
+from .geodata import download_natural_earth, load_natural_earth
 from .kmz_parser import KmzParseError, parse_kmz
+from .poster_map import write_poster_map
 from .reporting import write_reports
+from .technical_map import write_technical_map
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -16,6 +19,27 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--kmz", type=Path, required=True, help="Source Google My Maps KMZ")
     parser.add_argument("--config", type=Path, required=True, help="Trip configuration JSON")
     parser.add_argument("--output", type=Path, required=True, help="Output dataset directory")
+    parser.add_argument(
+        "--technical-map",
+        action="store_true",
+        help="Generate Phase 2 technical SVG/PDF/PNG map outputs",
+    )
+    parser.add_argument(
+        "--poster-map",
+        action="store_true",
+        help="Generate Phase 3 A2 expedition poster SVG/PDF/PNG map outputs",
+    )
+    parser.add_argument(
+        "--geodata-cache",
+        type=Path,
+        default=Path("data/cache/natural-earth"),
+        help="Natural Earth download cache directory",
+    )
+    parser.add_argument(
+        "--map-output",
+        type=Path,
+        help="Directory for map-technical.svg/pdf/png; defaults to the dataset output parent",
+    )
     parser.add_argument(
         "--verify-only",
         action="store_true",
@@ -44,11 +68,29 @@ def main(argv: list[str] | None = None) -> int:
             print(_invariant_line(dataset))
             return 0
         paths = write_reports(dataset, arguments.output)
-    except (KmzParseError, ConfigError, DatasetError, OSError) as error:
+        technical_paths = ()
+        poster_paths = ()
+        if arguments.technical_map or arguments.poster_map:
+            geodata_paths = download_natural_earth(arguments.geodata_cache)
+            geodata = load_natural_earth(geodata_paths)
+            map_output = arguments.map_output or arguments.output.parent
+            if arguments.technical_map:
+                technical_paths = write_technical_map(dataset, geodata, map_output)
+            if arguments.poster_map:
+                poster_paths = write_poster_map(dataset, geodata, map_output)
+    except (KmzParseError, ConfigError, DatasetError, OSError, ValueError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 2
 
     print(f"Generated {len(paths)} files in {arguments.output}")
     for path in paths:
         print(path)
+    if technical_paths:
+        print(f"Generated {len(technical_paths)} technical map files in {technical_paths[0].parent}")
+        for path in technical_paths:
+            print(path)
+    if poster_paths:
+        print(f"Generated {len(poster_paths)} poster map files in {poster_paths[0].parent}")
+        for path in poster_paths:
+            print(path)
     return 0

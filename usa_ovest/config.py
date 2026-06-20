@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from .models import Coordinate, PointCategory
 
@@ -36,6 +36,21 @@ class TimelineEntry:
 
 
 @dataclass(frozen=True)
+class LabelOverride:
+    dx: float = 0.0
+    dy: float = 0.0
+    anchor: Literal["start", "middle", "end"] = "start"
+
+
+@dataclass(frozen=True)
+class TechnicalLabelDefinition:
+    name: str
+    kind: Literal["city", "national_park", "highlight", "stop"]
+    priority: int
+    fallback: Coordinate
+
+
+@dataclass(frozen=True)
 class TripConfig:
     expected_counts: dict[str, int]
     folder_categories: dict[str, PointCategory]
@@ -44,6 +59,8 @@ class TripConfig:
     stops: tuple[LocationDefinition, ...]
     highlights: tuple[LocationDefinition, ...]
     timeline: tuple[TimelineEntry, ...]
+    technical_labels: tuple[TechnicalLabelDefinition, ...] = ()
+    label_overrides: dict[str, LabelOverride] | None = None
 
 
 def _category_map(raw: Any, field: str) -> dict[str, PointCategory]:
@@ -92,6 +109,58 @@ def _locations(raw: Any, field: str) -> tuple[LocationDefinition, ...]:
     return tuple(result)
 
 
+def _label_overrides(raw: Any) -> dict[str, LabelOverride]:
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict):
+        raise ConfigError("label_overrides must be an object")
+    result: dict[str, LabelOverride] = {}
+    for name, value in raw.items():
+        if not isinstance(value, dict):
+            raise ConfigError(f"label override for {name!r} must be an object")
+        anchor = str(value.get("anchor", "start"))
+        if anchor not in {"start", "middle", "end"}:
+            raise ConfigError(f"label override for {name!r} has invalid anchor")
+        try:
+            dx = float(value.get("dx", 0))
+            dy = float(value.get("dy", 0))
+        except (TypeError, ValueError) as error:
+            raise ConfigError(f"label override for {name!r} dx/dy must be numbers") from error
+        result[str(name)] = LabelOverride(dx=dx, dy=dy, anchor=anchor)  # type: ignore[arg-type]
+    return result
+
+
+def _technical_labels(raw: Any) -> tuple[TechnicalLabelDefinition, ...]:
+    if raw is None:
+        return ()
+    if not isinstance(raw, list):
+        raise ConfigError("technical_labels must be an array")
+    result: list[TechnicalLabelDefinition] = []
+    valid_kinds = {"city", "national_park", "highlight", "stop"}
+    for item in raw:
+        if not isinstance(item, dict) or not str(item.get("name", "")).strip():
+            raise ConfigError("each technical label requires a name")
+        kind = str(item.get("kind", "highlight"))
+        if kind not in valid_kinds:
+            raise ConfigError(f"unknown technical label kind {kind!r}")
+        coordinate = _coordinate(item.get("fallback"), str(item["name"]).strip())
+        if coordinate is None:
+            raise ConfigError(f"technical label {item['name']!r} requires fallback")
+        try:
+            priority = int(item.get("priority", 40))
+        except (TypeError, ValueError) as error:
+            raise ConfigError(f"technical label {item['name']!r} priority must be an integer") from error
+        result.append(
+            TechnicalLabelDefinition(
+                name=str(item["name"]).strip(),
+                kind=kind,  # type: ignore[arg-type]
+                priority=priority,
+                fallback=coordinate,
+            )
+        )
+    return tuple(result)
+
+
 def load_config(path: Path | str) -> TripConfig:
     source = Path(path)
     try:
@@ -123,4 +192,6 @@ def load_config(path: Path | str) -> TripConfig:
         stops=_locations(raw.get("stops", []), "stops"),
         highlights=_locations(raw.get("highlights", []), "highlights"),
         timeline=timeline,
+        technical_labels=_technical_labels(raw.get("technical_labels", [])),
+        label_overrides=_label_overrides(raw.get("label_overrides", {})),
     )

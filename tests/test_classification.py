@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from usa_ovest.classification import classify_placemarks
-from usa_ovest.config import ConfigError, TripConfig, load_config
+from usa_ovest.config import ConfigError, LabelOverride, TripConfig, load_config
 from usa_ovest.models import Coordinate, Placemark
 
 
@@ -51,6 +51,8 @@ def config() -> TripConfig:
         stops=(),
         highlights=(),
         timeline=(),
+        technical_labels=(),
+        label_overrides={},
     )
 
 
@@ -65,6 +67,42 @@ class ClassificationTests(unittest.TestCase):
             )
             with self.assertRaisesRegex(ConfigError, "unknown category"):
                 load_config(path)
+
+    def test_load_config_parses_technical_labels_and_label_overrides(self) -> None:
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "trip.json"
+            path.write_text(
+                """
+                {
+                  "folder_categories": {},
+                  "name_categories": {},
+                  "keyword_categories": {},
+                  "stops": [],
+                  "highlights": [],
+                  "timeline": [],
+                  "technical_labels": [
+                    {
+                      "name": "Yosemite National Park",
+                      "kind": "national_park",
+                      "priority": 95,
+                      "fallback": [-119.5383, 37.8651]
+                    }
+                  ],
+                  "label_overrides": {
+                    "Yosemite National Park": {"dx": -80, "dy": -30, "anchor": "end"}
+                  }
+                }
+                """,
+                encoding="utf-8",
+            )
+            loaded = load_config(path)
+        self.assertEqual(loaded.technical_labels[0].name, "Yosemite National Park")
+        self.assertEqual(loaded.technical_labels[0].kind, "national_park")
+        self.assertEqual(loaded.technical_labels[0].priority, 95)
+        self.assertEqual(
+            loaded.label_overrides["Yosemite National Park"],
+            LabelOverride(dx=-80, dy=-30, anchor="end"),
+        )
 
     def test_folder_category_precedes_name_rule(self) -> None:
         result = classify_placemarks((point("Los Angeles", folder="Hotel"),), config())
