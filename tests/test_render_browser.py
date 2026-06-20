@@ -3,7 +3,14 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-from usa_ovest.render_browser import find_browser
+from usa_ovest.render_browser import (
+    POSTER_PX,
+    find_browser,
+    png_command,
+    pdf_command,
+    png_wrapper_html,
+    pdf_wrapper_html,
+)
 
 
 class FindBrowserTests(unittest.TestCase):
@@ -14,3 +21,31 @@ class FindBrowserTests(unittest.TestCase):
 
     def test_returns_none_when_no_candidate_exists(self) -> None:
         self.assertIsNone(find_browser((Path("Z:/a.exe"), Path("Z:/b.exe"))))
+
+
+class WrapperAndCommandTests(unittest.TestCase):
+    def test_png_wrapper_inlines_svg_and_sets_pixel_size(self) -> None:
+        html = png_wrapper_html("<svg id='poster'></svg>")
+        self.assertIn("<svg id='poster'></svg>", html)
+        self.assertIn(f"{POSTER_PX[0]}px", html)
+        self.assertIn(f"{POSTER_PX[1]}px", html)
+        self.assertIn("margin:0", html.replace(" ", ""))
+
+    def test_pdf_wrapper_sets_a2_page(self) -> None:
+        html = pdf_wrapper_html("<svg id='poster'></svg>")
+        self.assertIn("<svg id='poster'></svg>", html)
+        self.assertIn("size:594mm420mm", html.replace(" ", ""))
+
+    def test_png_command_has_headless_screenshot_and_scale(self) -> None:
+        cmd = png_command(Path("chrome.exe"), Path("w.html"), Path("o.png"), scale=2)
+        self.assertEqual(cmd[0], "chrome.exe")
+        self.assertIn("--headless=new", cmd)
+        self.assertIn("--screenshot=o.png", cmd)
+        self.assertIn("--force-device-scale-factor=2", cmd)
+        self.assertIn(f"--window-size={POSTER_PX[0]},{POSTER_PX[1]}", cmd)
+        self.assertTrue(cmd[-1].startswith("file://"))
+
+    def test_pdf_command_prints_to_pdf(self) -> None:
+        cmd = pdf_command(Path("chrome.exe"), Path("w.html"), Path("o.pdf"))
+        self.assertIn("--print-to-pdf=o.pdf", cmd)
+        self.assertIn("--no-pdf-header-footer", cmd)
