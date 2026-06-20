@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from usa_ovest.render_browser import (
     POSTER_PX,
@@ -10,6 +11,8 @@ from usa_ovest.render_browser import (
     pdf_command,
     png_wrapper_html,
     pdf_wrapper_html,
+    render_svg_to_png,
+    render_svg_to_pdf,
 )
 
 
@@ -49,3 +52,43 @@ class WrapperAndCommandTests(unittest.TestCase):
         cmd = pdf_command(Path("chrome.exe"), Path("w.html"), Path("o.pdf"))
         self.assertIn("--print-to-pdf=o.pdf", cmd)
         self.assertIn("--no-pdf-header-footer", cmd)
+
+
+class RenderOrchestrationTests(unittest.TestCase):
+    def test_render_png_invokes_runner_with_screenshot_target(self) -> None:
+        calls: list[list[str]] = []
+        with TemporaryDirectory() as tmp:
+            svg = Path(tmp) / "poster.svg"
+            svg.write_text("<svg id='poster'></svg>", encoding="utf-8")
+            out = Path(tmp) / "poster.png"
+            result = render_svg_to_png(
+                svg, out, browser=Path("chrome.exe"), runner=calls.append
+            )
+            self.assertEqual(result, out)
+            self.assertEqual(len(calls), 1)
+            # Check that the runner was called with a command containing the resolved output path
+            cmd = calls[0]
+            resolved_out = out.resolve()
+            self.assertTrue(
+                any(arg.startswith("--screenshot=") and str(resolved_out) in arg for arg in cmd),
+                f"Expected --screenshot with {resolved_out} in {cmd}"
+            )
+
+    def test_render_pdf_invokes_runner_with_pdf_target(self) -> None:
+        calls: list[list[str]] = []
+        with TemporaryDirectory() as tmp:
+            svg = Path(tmp) / "poster.svg"
+            svg.write_text("<svg id='poster'></svg>", encoding="utf-8")
+            out = Path(tmp) / "poster.pdf"
+            result = render_svg_to_pdf(
+                svg, out, browser=Path("chrome.exe"), runner=calls.append
+            )
+            self.assertEqual(result, out)
+            self.assertEqual(len(calls), 1)
+            # Check that the runner was called with a command containing the resolved output path
+            cmd = calls[0]
+            resolved_out = out.resolve()
+            self.assertTrue(
+                any(arg.startswith("--print-to-pdf=") and str(resolved_out) in arg for arg in cmd),
+                f"Expected --print-to-pdf with {resolved_out} in {cmd}"
+            )

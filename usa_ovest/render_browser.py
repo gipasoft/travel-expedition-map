@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import os
+import subprocess
 from pathlib import Path
+from typing import Callable
 
 
 def _default_candidates() -> tuple[Path, ...]:
@@ -73,3 +75,45 @@ def pdf_command(browser: Path, html: Path, out: Path) -> list[str]:
         f"--print-to-pdf={out}",
         _file_uri(html),
     ]
+
+
+Runner = Callable[[list[str]], None]
+
+
+def _run_subprocess(cmd: list[str]) -> None:
+    subprocess.run(cmd, check=True, capture_output=True)
+
+
+def render_svg_to_png(
+    svg_path: Path,
+    png_path: Path,
+    *,
+    browser: Path,
+    runner: Runner = _run_subprocess,
+    scale: int = 2,
+) -> Path:
+    svg_markup = Path(svg_path).read_text(encoding="utf-8")
+    html_path = Path(png_path).with_suffix(".png.html")
+    html_path.write_text(png_wrapper_html(svg_markup), encoding="utf-8")
+    try:
+        runner(png_command(browser, html_path, Path(png_path).resolve(), scale))
+    finally:
+        html_path.unlink(missing_ok=True)
+    return Path(png_path)
+
+
+def render_svg_to_pdf(
+    svg_path: Path,
+    pdf_path: Path,
+    *,
+    browser: Path,
+    runner: Runner = _run_subprocess,
+) -> Path:
+    svg_markup = Path(svg_path).read_text(encoding="utf-8")
+    html_path = Path(pdf_path).with_suffix(".pdf.html")
+    html_path.write_text(pdf_wrapper_html(svg_markup), encoding="utf-8")
+    try:
+        runner(pdf_command(browser, html_path, Path(pdf_path).resolve()))
+    finally:
+        html_path.unlink(missing_ok=True)
+    return Path(pdf_path)
