@@ -2,8 +2,9 @@ from __future__ import annotations
 
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
-from usa_ovest.assets_fetch import load_photo_manifest
+from usa_ovest.assets_fetch import PhotoEntry, download_photos, load_photo_manifest
 
 MANIFEST = Path(__file__).resolve().parent.parent / "assets/photos/manifest.json"
 
@@ -19,3 +20,24 @@ class PhotoManifestTests(unittest.TestCase):
             self.assertTrue(entry.license, entry.key)
             self.assertTrue(entry.attribution, entry.key)
             self.assertTrue(entry.filename.endswith((".jpg", ".jpeg", ".png")), entry.key)
+
+
+class DownloadPhotosTests(unittest.TestCase):
+    def _entry(self, key: str) -> PhotoEntry:
+        return PhotoEntry(key, key, f"https://x/{key}.jpg", "CC0", "x", f"{key}.jpg")
+
+    def test_downloads_missing_and_skips_present(self) -> None:
+        calls: list[str] = []
+
+        def fake(url: str, dest: Path) -> None:
+            calls.append(url)
+            dest.write_bytes(b"\xff\xd8\xff")  # tiny fake jpeg
+
+        with TemporaryDirectory() as tmp:
+            entries = (self._entry("a"), self._entry("b"))
+            paths = download_photos(entries, tmp, downloader=fake)
+            self.assertEqual(set(paths), {"a", "b"})
+            self.assertEqual(len(calls), 2)
+            # second run hits cache: no new downloads
+            download_photos(entries, tmp, downloader=fake)
+            self.assertEqual(len(calls), 2)
