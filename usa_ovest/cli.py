@@ -9,7 +9,8 @@ from .config import ConfigError, load_config
 from .dataset import DatasetError, TripDataset, build_dataset
 from .geodata import download_natural_earth, load_natural_earth
 from .kmz_parser import KmzParseError, parse_kmz
-from .poster_map import write_poster_map
+from .poster_map import write_poster_browser, write_poster_map
+from .render_browser import find_browser
 from .reporting import write_reports
 from .technical_map import write_technical_map
 
@@ -39,6 +40,11 @@ def _parser() -> argparse.ArgumentParser:
         "--map-output",
         type=Path,
         help="Directory for map-technical.svg/pdf/png; defaults to the dataset output parent",
+    )
+    parser.add_argument(
+        "--no-browser-render",
+        action="store_true",
+        help="Force the legacy in-Python poster PNG/PDF writer instead of headless browser",
     )
     parser.add_argument(
         "--verify-only",
@@ -77,7 +83,13 @@ def main(argv: list[str] | None = None) -> int:
             if arguments.technical_map:
                 technical_paths = write_technical_map(dataset, geodata, map_output)
             if arguments.poster_map:
-                poster_paths = write_poster_map(dataset, geodata, map_output)
+                browser = None if arguments.no_browser_render else find_browser()
+                if browser is not None:
+                    poster_paths = write_poster_browser(
+                        dataset, geodata, map_output, browser=browser
+                    )
+                else:
+                    poster_paths = write_poster_map(dataset, geodata, map_output)
     except (KmzParseError, ConfigError, DatasetError, OSError, ValueError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 2

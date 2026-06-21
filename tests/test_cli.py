@@ -6,6 +6,7 @@ import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest import mock
 
 from tests.helpers import sample_body, write_kmz, write_shapefile_zip
 from usa_ovest.cli import main
@@ -176,6 +177,59 @@ class CliTests(unittest.TestCase):
         self.assertEqual(result, 0)
         self.assertEqual(generated, ["map-poster.pdf", "map-poster.png", "map-poster.svg"])
         self.assertIn("Generated 3 poster map files", stdout.getvalue())
+
+    def _run_main_with_poster(self, tmp: Path, extra_args: list[str] | None = None) -> int:
+        """Run main() with --poster-map, patching geodata so no network is used."""
+        from usa_ovest.geodata import NaturalEarthData
+
+        kmz = write_kmz(tmp, sample_body())
+        config = write_cli_config(tmp / "config.json")
+        output = tmp / "output" / "data"
+        map_output = tmp / "output"
+        argv = [
+            "--kmz", str(kmz),
+            "--config", str(config),
+            "--output", str(output),
+            "--map-output", str(map_output),
+            "--poster-map",
+        ]
+        if extra_args:
+            argv.extend(extra_args)
+        empty_geodata = NaturalEarthData(
+            countries=(), states=(), coastlines=(), lakes=(), rivers=(), places=()
+        )
+        with mock.patch("usa_ovest.cli.download_natural_earth"), \
+             mock.patch("usa_ovest.cli.load_natural_earth", return_value=empty_geodata):
+            return main(argv)
+
+    def test_poster_map_uses_browser_when_available(self) -> None:
+        """When a browser is found and --no-browser-render is absent, browser render functions are called."""
+        with TemporaryDirectory() as directory:
+            tmp = Path(directory)
+            with mock.patch("usa_ovest.cli.find_browser", return_value=Path("chrome.exe")), \
+                 mock.patch("usa_ovest.poster_map.render_svg_to_png") as png_mock, \
+                 mock.patch("usa_ovest.poster_map.render_svg_to_pdf") as pdf_mock:
+                png_mock.side_effect = lambda svg, out, **kw: Path(out)
+                pdf_mock.side_effect = lambda svg, out, **kw: Path(out)
+                exit_code = self._run_main_with_poster(tmp)
+        self.assertEqual(exit_code, 0)
+        self.assertTrue(png_mock.called)
+        self.assertTrue(pdf_mock.called)
+
+    def test_poster_map_falls_back_when_no_browser_render_flag_set(self) -> None:
+        """With --no-browser-render, write_poster_map is used and browser render functions are not called."""
+        with TemporaryDirectory() as directory:
+            tmp = Path(directory)
+            with mock.patch("usa_ovest.cli.find_browser", return_value=Path("chrome.exe")), \
+                 mock.patch("usa_ovest.poster_map.render_svg_to_png") as png_mock, \
+                 mock.patch("usa_ovest.poster_map.render_svg_to_pdf") as pdf_mock, \
+                 mock.patch("usa_ovest.cli.write_poster_map") as write_mock:
+                write_mock.return_value = (Path("map-poster.svg"), Path("map-poster.pdf"), Path("map-poster.png"))
+                exit_code = self._run_main_with_poster(tmp, extra_args=["--no-browser-render"])
+        self.assertEqual(exit_code, 0)
+        self.assertFalse(png_mock.called)
+        self.assertFalse(pdf_mock.called)
+        self.assertTrue(write_mock.called)
 
 
 if __name__ == "__main__":

@@ -11,6 +11,7 @@ from .dataset import TripDataset
 from .geodata import GeoFeature, NaturalEarthData
 from .models import Coordinate
 from .projection import project_coordinate, project_parts
+from .render_browser import Runner, render_svg_to_pdf, render_svg_to_png
 from .technical_map import (
     _Box,
     _Viewport,
@@ -839,3 +840,23 @@ def write_poster_map(
     _write_pdf(pdf_path, dataset, geodata, viewport)
     _write_png(png_path, dataset, geodata, viewport)
     return svg_path, pdf_path, png_path
+
+
+def write_poster_browser(
+    dataset: TripDataset,
+    geodata: NaturalEarthData,
+    output_dir: Path | str,
+    *,
+    browser: Path,
+    runner: Runner | None = None,
+) -> tuple[Path, Path, Path]:
+    output = Path(output_dir)
+    output.mkdir(parents=True, exist_ok=True)
+    svg_path = output / "map-poster.svg"
+    png_path = output / "map-poster.png"
+    pdf_path = output / "map-poster.pdf"
+    svg_path.write_text(render_poster_map(dataset, geodata), encoding="utf-8")
+    kwargs: dict = {} if runner is None else {"runner": runner}
+    render_svg_to_png(svg_path, png_path, browser=browser, **kwargs)
+    render_svg_to_pdf(svg_path, pdf_path, browser=browser, **kwargs)
+    return svg_path, png_path, pdf_path
