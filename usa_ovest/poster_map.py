@@ -10,7 +10,7 @@ from .classification import normalize_name
 from .dataset import TripDataset
 from .geodata import GeoFeature, NaturalEarthData
 from .models import Coordinate
-from .poster_design import compass_rose, paper_defs, paper_overlay, pine_tree
+from .poster_design import compass_rose, paper_defs, paper_overlay, pine_tree, font_style_block
 from .projection import project_coordinate, project_parts
 from .render_browser import Runner, render_svg_to_pdf, render_svg_to_png
 from .technical_map import (
@@ -40,6 +40,7 @@ SIDEBAR_Y = OUTER_MARGIN
 SIDEBAR_WIDTH = 118
 SIDEBAR_HEIGHT = 404
 MAP_SCALE_POLISH = 1.05
+FONTS_DIR = Path(__file__).resolve().parent.parent / "assets/fonts"
 MAJOR_STOP_NAMES = (
     "Los Angeles",
     "Grand Canyon",
@@ -475,8 +476,8 @@ def _sidebar() -> list[str]:
         '<g id="poster-sidebar">',
         f'<rect class="sidebar-panel" x="{SIDEBAR_X}" y="{SIDEBAR_Y}" width="{SIDEBAR_WIDTH}" height="{SIDEBAR_HEIGHT}" />',
         _text(SIDEBAR_X + 8, SIDEBAR_Y + 16, "sidebar-kicker", "EXPEDITION MAP"),
-        _text(SIDEBAR_X + 8, SIDEBAR_Y + 32, "sidebar-title", "USA WESTERN PARKS"),
-        _text(SIDEBAR_X + 8, SIDEBAR_Y + 45, "sidebar-title", "EXPEDITION 2026"),
+        _text(SIDEBAR_X + 8, SIDEBAR_Y + 32, "poster-title", "USA WESTERN PARKS"),
+        _text(SIDEBAR_X + 8, SIDEBAR_Y + 45, "poster-title", "EXPEDITION 2026"),
         f'<text class="sidebar-subtitle" x="{SIDEBAR_X + 8:.2f}" y="{SIDEBAR_Y + 61:.2f}">California &#8226; Nevada &#8226; Arizona &#8226; Utah</text>',
         _text(SIDEBAR_X + 8, SIDEBAR_Y + 75, "sidebar-date", "7-28 October 2026"),
         '<g id="expedition-summary">',
@@ -539,6 +540,7 @@ def render_poster_map(dataset: TripDataset, geodata: NaturalEarthData) -> str:
         '<title>USA WESTERN PARKS EXPEDITION 2026</title>',
         '<desc>California - Nevada - Arizona - Utah; 7-28 October 2026; 22 giorni; circa 5000 km; 4 stati; 8 National Parks + Monument Valley Tribal Park; 21 pernottamenti.</desc>',
         '<style>',
+        font_style_block(FONTS_DIR),
         '.poster-background{fill:#efe5cf}.poster-paper-grain{fill:#d6c5a6;opacity:.16}.map-frame{fill:#f5eddc;stroke:#5a4934;stroke-width:.7}.sidebar-panel{fill:#f7efdd;stroke:#5a4934;stroke-width:.7}',
         '.poster-country{color:#e7dbc5;stroke:#d1c1a5;stroke-width:.45}.poster-state{stroke:#6e604e;stroke-width:.55}.poster-coastline{stroke:#7eabc0;stroke-width:.7}.poster-lake{color:#d8e8ec;stroke:#8db2bf;stroke-width:.35}.poster-river{stroke:#8db2bf;stroke-width:.35}',
         '.poster-route{stroke:#a9402e;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.poster-stop circle,.legend-stop{fill:#f0c84b;stroke:#33291b;stroke-width:.65}.poster-stop text{font-family:Georgia,Times New Roman,serif;font-size:4.8px;font-weight:bold;text-anchor:middle;fill:#1f1a13}',
@@ -546,7 +548,7 @@ def render_poster_map(dataset: TripDataset, geodata: NaturalEarthData) -> str:
         '.poster-callout-halo{fill:none;stroke:#a9402e;stroke-width:.55;opacity:.62}.poster-callout-dot{fill:#a9402e;stroke:#f5eddc;stroke-width:.35;opacity:.9}',
         '.poster-stop-label,.poster-highlight-label,.poster-national-park-label{font-family:Georgia,Times New Roman,serif;font-size:5px;fill:#241f19}.poster-national-park-label{font-size:5.6px;font-weight:bold;fill:#315c39}.poster-highlight-label{font-size:4.6px}.poster-stop-label{font-size:5.2px;font-weight:bold}',
         '.major-stop-label{font-family:Georgia,Times New Roman,serif;font-size:6.2px;font-weight:bold;fill:#211b14;paint-order:stroke;stroke:#f5eddc;stroke-width:1.6px}.secondary-stop-label{font-family:Georgia,Times New Roman,serif;font-size:4.5px;fill:#4b4032;opacity:.68;paint-order:stroke;stroke:#f5eddc;stroke-width:.9px}.state-label{font-family:Georgia,Times New Roman,serif;font-size:8px;letter-spacing:1.2px;fill:#7c6b54;opacity:.58;text-transform:uppercase}',
-        '.sidebar-kicker,.section-title{font-family:Gill Sans,Trebuchet MS,Arial,sans-serif;font-size:4.5px;letter-spacing:1.05px;fill:#7b4e2d}.sidebar-title{font-family:Georgia,Times New Roman,serif;font-size:9.5px;font-weight:bold;fill:#211b14}.sidebar-subtitle,.sidebar-date,.legend-label,.sidebar-body,.summary-detail{font-family:Gill Sans,Trebuchet MS,Arial,sans-serif;font-size:4.5px;fill:#332a20}.summary-detail{font-size:4.5px;fill:#5b4d3d}.timeline-stop{font-family:Gill Sans,Trebuchet MS,Arial,sans-serif;font-size:4.1px;fill:#332a20}.stat-value{font-family:Georgia,Times New Roman,serif;font-size:7.2px;font-weight:bold;fill:#a9402e}.stat-label,.timeline-date{font-family:Gill Sans,Trebuchet MS,Arial,sans-serif;font-size:4px;fill:#5b4d3d}.legend-route{stroke:#a9402e;stroke-width:1.6}',
+        '.sidebar-kicker,.section-title{font-family:Gill Sans,Trebuchet MS,Arial,sans-serif;font-size:4.5px;letter-spacing:1.05px;fill:#7b4e2d}.poster-title{font-family:\'Cinzel\',Georgia,serif;font-size:9.5px;font-weight:bold;fill:#211b14}.sidebar-subtitle,.sidebar-date,.legend-label,.sidebar-body,.summary-detail{font-family:Gill Sans,Trebuchet MS,Arial,sans-serif;font-size:4.5px;fill:#332a20}.summary-detail{font-size:4.5px;fill:#5b4d3d}.timeline-stop{font-family:Gill Sans,Trebuchet MS,Arial,sans-serif;font-size:4.1px;fill:#332a20}.stat-value{font-family:Georgia,Times New Roman,serif;font-size:7.2px;font-weight:bold;fill:#a9402e}.stat-label,.timeline-date{font-family:Gill Sans,Trebuchet MS,Arial,sans-serif;font-size:4px;fill:#5b4d3d}.legend-route{stroke:#a9402e;stroke-width:1.6}',
         '.compass-letter{font-family:Georgia,serif;font-size:4px;fill:#5a4934}',
         '</style>',
         '<rect class="poster-background" width="594" height="420" />',

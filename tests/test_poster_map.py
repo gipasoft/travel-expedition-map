@@ -370,6 +370,10 @@ class PosterMapTests(unittest.TestCase):
         self.assertIn('class="compass-rose"', svg)
         self.assertIn('class="poster-pine"', svg)
 
+    def test_poster_title_uses_display_font_class(self) -> None:
+        svg = render_poster_map(poster_dataset(), geodata())
+        self.assertIn('class="poster-title"', svg)
+
 
 if __name__ == "__main__":
     unittest.main()

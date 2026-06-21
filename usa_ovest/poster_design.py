@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+from pathlib import Path
+
+from .assets_fetch import font_face_css
+
 
 def paper_defs() -> str:
     return (
@@ -66,3 +70,17 @@ def pine_tree(cx: float, cy: float, scale: float = 1.0) -> str:
         f'<path d="{foliage}" fill="#56865a" stroke="#2d5636" stroke-width="0.4"/>'
         "</g>"
     )
+
+
+def font_style_block(fonts_dir: Path | str) -> str:
+    fonts_dir = Path(fonts_dir)
+    specs = (
+        ("Cinzel", "Cinzel-Bold.woff2", "700"),
+        ("EB Garamond", "EBGaramond-Regular.woff2", "400"),
+    )
+    rules = [
+        font_face_css(family, fonts_dir / filename, weight=weight)
+        for family, filename, weight in specs
+        if (fonts_dir / filename).exists()
+    ]
+    return "".join(rules)
