@@ -1,0 +1,106 @@
+[
+  {
+    "key": "half_dome",
+    "landmark": "Half Dome, Yosemite",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Half_Dome_from_Glacier_Point,_Yosemite_NP_-_Diliff.jpg",
+    "license": "CC-BY-SA 3.0",
+    "attribution": "David Iliff (Diliff), Wikimedia Commons, CC-BY-SA 3.0",
+    "filename": "half_dome.jpg"
+  },
+  {
+    "key": "yosemite_falls",
+    "landmark": "Yosemite Falls, Yosemite",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Yosemite_falls_winter_2010.JPG",
+    "license": "CC-BY-SA 4.0",
+    "attribution": "Chensiyuan, Wikimedia Commons, CC-BY-SA 4.0",
+    "filename": "yosemite_falls.jpg"
+  },
+  {
+    "key": "golden_gate",
+    "landmark": "Golden Gate Bridge, San Francisco",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Golden_Gate_Bridge_as_seen_from_Battery_East.jpg",
+    "license": "CC-BY-SA 4.0",
+    "attribution": "Frank Schulenburg, Wikimedia Commons, CC-BY-SA 4.0",
+    "filename": "golden_gate.jpg"
+  },
+  {
+    "key": "grand_canyon",
+    "landmark": "Grand Canyon, Arizona",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Grand_Canyon_Hopi_Point_with_rainbow_2013.jpg",
+    "license": "CC-BY-SA 3.0",
+    "attribution": "Tuxyso, Wikimedia Commons, CC-BY-SA 3.0",
+    "filename": "grand_canyon.jpg"
+  },
+  {
+    "key": "antelope_canyon",
+    "landmark": "Upper Antelope Canyon, Arizona",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Upper_Antelope_Canyon,_2013_-_21.jpg",
+    "license": "CC-BY-SA 4.0",
+    "attribution": "Jarek Tuszynski (Jarekt), Wikimedia Commons, CC-BY-SA 4.0",
+    "filename": "antelope_canyon.jpg"
+  },
+  {
+    "key": "bryce",
+    "landmark": "Bryce Canyon, Utah",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bryce_Canyon_Amphitheater_Hoodoos_Panorama.jpg",
+    "license": "CC-BY-SA 3.0",
+    "attribution": "Jonathan Zander (Digon3), Wikimedia Commons, CC-BY-SA 3.0",
+    "filename": "bryce.jpg"
+  },
+  {
+    "key": "zion",
+    "landmark": "Zion National Park, Utah",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Kolob_Canyons_part_of_Zion_National_Park.JPG",
+    "license": "CC-BY 3.0",
+    "attribution": "Michael Gaebler, Wikimedia Commons, CC-BY 3.0",
+    "filename": "zion.jpg"
+  },
+  {
+    "key": "monument_valley",
+    "landmark": "Monument Valley, Utah/Arizona",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Monument_Valley,_Brighams_Tomb.jpg",
+    "license": "CC-BY-SA 2.0",
+    "attribution": "Mobilus In Mobili, Wikimedia Commons, CC-BY-SA 2.0",
+    "filename": "monument_valley.jpg"
+  },
+  {
+    "key": "bixby_bridge",
+    "landmark": "Bixby Creek Bridge, Big Sur",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bixby_Creek_Bridge,_The_Big_Sur,_California.jpg",
+    "license": "CC-BY 2.0",
+    "attribution": "Ian McWilliams, Wikimedia Commons, CC-BY 2.0",
+    "filename": "bixby_bridge.jpg"
+  },
+  {
+    "key": "horseshoe_bend",
+    "landmark": "Horseshoe Bend, Arizona",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Horseshoe_Bend_-_Arizona.jpg",
+    "license": "CC-BY-SA 4.0",
+    "attribution": "Garrettbonnette, Wikimedia Commons, CC-BY-SA 4.0",
+    "filename": "horseshoe_bend.jpg"
+  },
+  {
+    "key": "sequoia",
+    "landmark": "General Sherman Tree, Sequoia National Park",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/General_Sherman_Sequoia_Tree.jpg",
+    "license": "CC0 1.0",
+    "attribution": "Daniel G Rego, Wikimedia Commons, CC0 1.0 Public Domain",
+    "filename": "sequoia.jpg"
+  },
+  {
+    "key": "las_vegas",
+    "landmark": "Las Vegas Strip, Nevada",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/The_StripLas_Vegas_Strip.jpg",
+    "license": "CC0 1.0",
+    "attribution": "Daniel Lobo, Wikimedia Commons, CC0 1.0 Public Domain",
+    "filename": "las_vegas.jpg"
+  },
+  {
+    "key": "death_valley",
+    "landmark": "Zabriskie Point, Death Valley",
+    "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Zabriskie_Point_at_sunrise_in_Death_Valley_NP.JPG",
+    "license": "CC-BY-SA 3.0",
+    "attribution": "Daniel Mayer (Maveric149), Wikimedia Commons, CC-BY-SA 3.0",
+    "filename": "death_valley.jpg"
+  }
+]
