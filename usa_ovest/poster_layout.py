@@ -57,6 +57,7 @@ RIGHT_W = WIDTH - MARGIN - RIGHT_X            # 126
 # these handles the painting's rotation/compression of the coastline.
 BASEMAP_CONTROL: tuple[tuple[Coordinate, float, float], ...] = (
     (Coordinate(-122.42, 37.77), 0.120, 0.400),   # San Francisco (coast)
+    (Coordinate(-120.85, 35.37), 0.190, 0.620),   # Big Sur / Morro Bay (coast)
     (Coordinate(-118.24, 34.05), 0.215, 0.760),   # Los Angeles (coast)
     (Coordinate(-115.14, 36.17), 0.500, 0.560),   # Las Vegas (central desert)
     (Coordinate(-112.11, 36.06), 0.665, 0.575),   # Grand Canyon (red plateau)
