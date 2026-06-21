@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from usa_ovest.poster_design import compass_rose, paper_defs, paper_overlay, pine_tree, font_style_block, photo_medallion, photo_strip
+from usa_ovest.poster_design import compass_rose, paper_defs, paper_overlay, pine_tree, font_style_block, photo_medallion, photo_strip, quote_ribbon, terrain_tints, mini_usa
 
 
 class PaperTests(unittest.TestCase):
@@ -71,6 +71,24 @@ class PhotoStripTests(unittest.TestCase):
 
     def test_empty_strip_is_blank(self) -> None:
         self.assertEqual(photo_strip([], 0, 0, 100, 30), "")
+
+
+class EditorialExtrasTests(unittest.TestCase):
+    def test_quote_ribbon_contains_text_and_attribution(self) -> None:
+        ribbon = quote_ribbon(20, 360, 200, "Not all those who wander are lost.",
+                              "J.R.R. Tolkien")
+        self.assertIn('class="quote-ribbon"', ribbon)
+        self.assertIn("wander", ribbon)
+        self.assertIn("Tolkien", ribbon)
+
+    def test_terrain_tints_define_gradients(self) -> None:
+        tints = terrain_tints()
+        self.assertIn("linearGradient", tints)
+        self.assertIn('class="terrain-tints"', tints)
+
+    def test_mini_usa_empty_states_is_lenient(self) -> None:
+        result = mini_usa((), 0, 0, 40)
+        self.assertIn('class="mini-usa"', result)
 
 
 if __name__ == "__main__":

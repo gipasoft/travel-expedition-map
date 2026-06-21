@@ -394,6 +394,11 @@ class PosterMapTests(unittest.TestCase):
         svg = render_poster_map(poster_dataset(), geodata())
         self.assertNotIn('class="photo-strip"', svg)
 
+    def test_poster_has_terrain_and_quote(self) -> None:
+        svg = render_poster_map(poster_dataset(), geodata())
+        self.assertIn('class="terrain-tints"', svg)
+        self.assertIn('class="quote-ribbon"', svg)
+
 
 if __name__ == "__main__":
     unittest.main()

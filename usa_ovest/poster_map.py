@@ -10,7 +10,7 @@ from .classification import normalize_name
 from .dataset import TripDataset
 from .geodata import GeoFeature, NaturalEarthData
 from .models import Coordinate
-from .poster_design import compass_rose, paper_defs, paper_overlay, pine_tree, font_style_block, photo_medallion, photo_strip
+from .poster_design import compass_rose, paper_defs, paper_overlay, pine_tree, font_style_block, photo_medallion, photo_strip, terrain_tints, quote_ribbon, mini_usa
 from .projection import project_coordinate, project_parts
 from .render_browser import Runner, render_svg_to_pdf, render_svg_to_png
 from .technical_map import (
@@ -471,7 +471,20 @@ def _timeline_date(date: str) -> str:
     return f"{date[8:10]}/{date[5:7]}" if len(date) >= 10 else date
 
 
-def _sidebar() -> list[str]:
+def _sidebar(geodata: NaturalEarthData | None = None) -> list[str]:
+    mini = mini_usa(
+        geodata.states if geodata is not None else (),
+        SIDEBAR_X + 8,
+        230,
+        20,
+    )
+    ribbon = quote_ribbon(
+        SIDEBAR_X + 8,
+        390,
+        102,
+        "Not all those who wander are lost.",
+        "— J.R.R. Tolkien",
+    )
     return [
         '<g id="poster-sidebar">',
         f'<rect class="sidebar-panel" x="{SIDEBAR_X}" y="{SIDEBAR_Y}" width="{SIDEBAR_WIDTH}" height="{SIDEBAR_HEIGHT}" />',
@@ -494,6 +507,7 @@ def _sidebar() -> list[str]:
         _text(SIDEBAR_X + 8, 210, "sidebar-body", "8 National Parks"),
         _text(SIDEBAR_X + 8, 222, "sidebar-body", "+ Monument Valley Tribal Park"),
         '</g>',
+        mini,
         '<g id="route-overview">',
         _text(SIDEBAR_X + 8, 252, "section-title", "Route Overview"),
         f'<line class="legend-route" x1="{SIDEBAR_X + 8}" y1="268" x2="{SIDEBAR_X + 30}" y2="268" />',
@@ -503,6 +517,7 @@ def _sidebar() -> list[str]:
         f'<path class="legend-park" d="M {SIDEBAR_X + 15} 303 L {SIDEBAR_X + 19} 310 L {SIDEBAR_X + 11} 310 Z" />',
         _text(SIDEBAR_X + 36, 309, "legend-label", "Parks and monuments"),
         '</g>',
+        ribbon,
         '</g>',
     ]
 
@@ -675,12 +690,15 @@ def render_poster_map(dataset: TripDataset, geodata: NaturalEarthData, photos: d
         '.compass-letter{font-family:Georgia,serif;font-size:4px;fill:#5a4934}',
         '.medallion-leader{stroke:#5a4934;stroke-width:0.4;stroke-dasharray:1.5 1.2}.medallion-label{font-family:\'EB Garamond\',Georgia,serif;font-size:4px;fill:#3a2c18}',
         '.strip-caption{font-family:\'EB Garamond\',Georgia,serif;font-size:3.2px;fill:#3a2c18}',
+        '.quote-text{font-family:\'EB Garamond\',Georgia,serif;font-size:5px;fill:#f5eddc;font-style:italic}.quote-attr{font-family:\'EB Garamond\',Georgia,serif;font-size:3.2px;fill:#f0e2c8}',
+        '.mini-usa path{fill:#d8b483;stroke:#7c6b54;stroke-width:0.3}.mini-usa-state{fill:#d8b483;stroke:#7c6b54;stroke-width:0.3}',
         '</style>',
         '<rect class="poster-background" width="594" height="420" />',
         paper_overlay(),
         '<rect class="poster-paper-grain" x="4" y="4" width="586" height="412" />',
         f'<rect class="map-frame" x="{MAP_X}" y="{MAP_Y}" width="{MAP_WIDTH}" height="{MAP_HEIGHT}" />',
         f'<g id="poster-map" data-map-share="75" data-map-width="{MAP_WIDTH}" data-outer-margin="{OUTER_MARGIN}" data-scale-polish="{MAP_SCALE_POLISH:.2f}" transform="translate({MAP_X} {MAP_Y})">',
+        terrain_tints(),
         '<g id="poster-terrain">',
         *(_feature_path(feature, viewport, "poster-country", fill="currentColor") for feature in geodata.countries),
         '</g>',
@@ -725,7 +743,7 @@ def render_poster_map(dataset: TripDataset, geodata: NaturalEarthData, photos: d
         '</g>',
         *_photo_strip_group(photos),
         '</g>',
-        *_sidebar(),
+        *_sidebar(geodata),
         *_timeline(dataset),
         '</svg>',
     ]

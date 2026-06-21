@@ -3,6 +3,7 @@ from __future__ import annotations
 import html as _html
 from itertools import count as _count
 from pathlib import Path
+from typing import Sequence
 
 from .assets_fetch import font_face_css
 
@@ -148,3 +149,91 @@ def photo_medallion(
         f'text-anchor="middle">{_html.escape(label)}</text>'
         "</g>"
     )
+
+
+def terrain_tints() -> str:
+    return (
+        '<g class="terrain-tints">'
+        '<defs>'
+        '<linearGradient id="terrain-warm" x1="0" y1="0" x2="1" y2="1">'
+        '<stop offset="0%" stop-color="#e9dcbf" stop-opacity="0"/>'
+        '<stop offset="100%" stop-color="#d8b483" stop-opacity="0.35"/>'
+        '</linearGradient>'
+        '<linearGradient id="terrain-cool" x1="1" y1="0" x2="0" y2="1">'
+        '<stop offset="0%" stop-color="#cdd6b6" stop-opacity="0"/>'
+        '<stop offset="100%" stop-color="#9fb389" stop-opacity="0.30"/>'
+        '</linearGradient>'
+        '</defs>'
+        '<rect x="0" y="0" width="452" height="404" fill="url(#terrain-warm)"/>'
+        '<rect x="0" y="0" width="452" height="404" fill="url(#terrain-cool)"/>'
+        '</g>'
+    )
+
+
+def quote_ribbon(x: float, y: float, width: float, text: str, attribution: str) -> str:
+    return (
+        '<g class="quote-ribbon">'
+        f'<rect x="{x:.1f}" y="{y:.1f}" width="{width:.1f}" height="16" rx="2" '
+        'fill="#7b4e2d" opacity="0.92"/>'
+        f'<text class="quote-text" x="{x + width / 2:.1f}" y="{y + 7:.1f}" '
+        f'text-anchor="middle">{_html.escape(text)}</text>'
+        f'<text class="quote-attr" x="{x + width / 2:.1f}" y="{y + 13:.1f}" '
+        f'text-anchor="middle">{_html.escape(attribution)}</text>'
+        '</g>'
+    )
+
+
+def mini_usa(states_features: Sequence, x: float, y: float, scale: float) -> str:
+    from .projection import project_parts
+
+    if not states_features:
+        return '<g class="mini-usa"></g>'
+
+    # Collect all projected points to determine bounding box
+    all_points: list[tuple[float, float]] = []
+    projected_features: list[list[list[tuple[float, float]]]] = []
+
+    for feature in states_features:
+        feature_parts_proj: list[list[tuple[float, float]]] = []
+        projected = project_parts(feature.parts)
+        for part in projected:
+            pts = [(p.x, p.y) for p in part]
+            if pts:
+                all_points.extend(pts)
+                feature_parts_proj.append(pts)
+        projected_features.append(feature_parts_proj)
+
+    if not all_points:
+        return '<g class="mini-usa"></g>'
+
+    min_px = min(p[0] for p in all_points)
+    max_px = max(p[0] for p in all_points)
+    min_py = min(p[1] for p in all_points)
+    max_py = max(p[1] for p in all_points)
+
+    range_x = max_px - min_px or 1.0
+    range_y = max_py - min_py or 1.0
+
+    # Scale uniformly to fit inside the given scale box
+    factor = scale / max(range_x, range_y)
+
+    paths: list[str] = []
+    for feature_parts_proj in projected_features:
+        d_parts: list[str] = []
+        for pts in feature_parts_proj:
+            if not pts:
+                continue
+            sx = x + (pts[0][0] - min_px) * factor
+            sy = y + (pts[0][1] - min_py) * factor
+            commands = [f"M {sx:.1f} {sy:.1f}"]
+            for px, py in pts[1:]:
+                tx = x + (px - min_px) * factor
+                ty = y + (py - min_py) * factor
+                commands.append(f"L {tx:.1f} {ty:.1f}")
+            commands.append("Z")
+            d_parts.append(" ".join(commands))
+        if d_parts:
+            d = " ".join(d_parts)
+            paths.append(f'<path class="mini-usa-state" d="{d}"/>')
+
+    return '<g class="mini-usa">' + "".join(paths) + '</g>'
