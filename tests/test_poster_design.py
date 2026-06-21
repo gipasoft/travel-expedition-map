@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from usa_ovest.poster_design import compass_rose, paper_defs, paper_overlay, pine_tree, font_style_block, photo_medallion
+from usa_ovest.poster_design import compass_rose, paper_defs, paper_overlay, pine_tree, font_style_block, photo_medallion, photo_strip
 
 
 class PaperTests(unittest.TestCase):
@@ -56,6 +56,21 @@ class MedallionTests(unittest.TestCase):
         self.assertIn('href="data:image/png;base64,AAA"', m)
         self.assertIn("Half Dome", m)
         self.assertIn("<line", m)  # connector to target
+
+
+class PhotoStripTests(unittest.TestCase):
+    def test_strip_lays_out_each_entry(self) -> None:
+        strip = photo_strip(
+            [("data:image/png;base64,A", "Yosemite"),
+             ("data:image/png;base64,B", "Bryce")],
+            x=20, y=380, width=420, height=34,
+        )
+        self.assertIn('class="photo-strip"', strip)
+        self.assertEqual(strip.count("<image"), 2)
+        self.assertIn("Yosemite", strip)
+
+    def test_empty_strip_is_blank(self) -> None:
+        self.assertEqual(photo_strip([], 0, 0, 100, 30), "")
 
 
 if __name__ == "__main__":

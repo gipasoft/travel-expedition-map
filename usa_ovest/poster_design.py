@@ -90,6 +90,36 @@ def font_style_block(fonts_dir: Path | str) -> str:
     return "".join(rules)
 
 
+def photo_strip(
+    entries: list[tuple[str, str]],
+    x: float,
+    y: float,
+    width: float,
+    height: float,
+) -> str:
+    if not entries:
+        return ""
+    gap = 3.0
+    count = len(entries)
+    cell = (width - gap * (count - 1)) / count
+    cells = []
+    for index, (data_uri, caption) in enumerate(entries):
+        cx = x + index * (cell + gap)
+        clip_id = f"strip-clip-{next(_CLIP_IDS)}"
+        cells.append(
+            f'<clipPath id="{clip_id}"><rect x="{cx:.1f}" y="{y:.1f}" '
+            f'width="{cell:.1f}" height="{height - 5:.1f}" rx="1.5"/></clipPath>'
+            f'<image href="{data_uri}" x="{cx:.1f}" y="{y:.1f}" width="{cell:.1f}" '
+            f'height="{height - 5:.1f}" preserveAspectRatio="xMidYMid slice" '
+            f'clip-path="url(#{clip_id})"/>'
+            f'<rect x="{cx:.1f}" y="{y:.1f}" width="{cell:.1f}" height="{height - 5:.1f}" '
+            'rx="1.5" fill="none" stroke="#5a4934" stroke-width="0.5"/>'
+            f'<text class="strip-caption" x="{cx + cell / 2:.1f}" y="{y + height:.1f}" '
+            f'text-anchor="middle">{_html.escape(caption)}</text>'
+        )
+    return '<g class="photo-strip">' + "".join(cells) + "</g>"
+
+
 def photo_medallion(
     cx: float,
     cy: float,

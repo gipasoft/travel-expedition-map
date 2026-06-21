@@ -10,7 +10,7 @@ from .classification import normalize_name
 from .dataset import TripDataset
 from .geodata import GeoFeature, NaturalEarthData
 from .models import Coordinate
-from .poster_design import compass_rose, paper_defs, paper_overlay, pine_tree, font_style_block, photo_medallion
+from .poster_design import compass_rose, paper_defs, paper_overlay, pine_tree, font_style_block, photo_medallion, photo_strip
 from .projection import project_coordinate, project_parts
 from .render_browser import Runner, render_svg_to_pdf, render_svg_to_png
 from .technical_map import (
@@ -590,6 +590,67 @@ def _photo_medallions(
     return result
 
 
+def _photo_strip_group(photos: dict[str, str]) -> list[str]:
+    """Build the 'I momenti imperdibili' strip group for the bottom of the map area.
+
+    Returns an empty list when no photos are provided so the strip is omitted entirely.
+    """
+    if not photos:
+        return []
+    entries: list[tuple[str, str]] = []
+    for key in _STRIP_KEY_ORDER:
+        if key in photos and len(entries) < 6:
+            entries.append((photos[key], _STRIP_CAPTIONS.get(key, key.replace("_", " ").title())))
+    if not entries:
+        return []
+    title = (
+        f'<text class="strip-section-title" x="{_STRIP_X:.1f}" y="{_STRIP_Y - 3:.1f}" '
+        'text-anchor="start" font-family="\'Cinzel\',Georgia,serif" '
+        'font-size="3.5px" fill="#7b4e2d" letter-spacing="1px">'
+        'I MOMENTI IMPERDIBILI</text>'
+    )
+    strip = photo_strip(entries, _STRIP_X, _STRIP_Y, _STRIP_WIDTH, _STRIP_HEIGHT)
+    return [title, strip]
+
+
+_STRIP_KEY_ORDER = (
+    "yosemite_falls",
+    "sequoia",
+    "bixby_bridge",
+    "zion",
+    "grand_canyon",
+    "golden_gate",
+    "half_dome",
+    "bryce",
+    "antelope_canyon",
+    "monument_valley",
+    "horseshoe_bend",
+    "death_valley",
+)
+
+_STRIP_CAPTIONS: dict[str, str] = {
+    "yosemite_falls": "Yosemite Falls",
+    "sequoia": "Giant Sequoias",
+    "bixby_bridge": "Bixby Bridge",
+    "zion": "Zion",
+    "grand_canyon": "Grand Canyon",
+    "golden_gate": "Golden Gate Bridge",
+    "half_dome": "Half Dome",
+    "bryce": "Bryce Canyon",
+    "antelope_canyon": "Antelope Canyon",
+    "monument_valley": "Monument Valley",
+    "horseshoe_bend": "Horseshoe Bend",
+    "death_valley": "Death Valley",
+    "las_vegas": "Las Vegas",
+}
+
+# Photo strip band — sits in the lower margin of the map area (below the route)
+_STRIP_X = 14.0
+_STRIP_Y = 378.0
+_STRIP_WIDTH = 430.0
+_STRIP_HEIGHT = 34.0
+
+
 def render_poster_map(dataset: TripDataset, geodata: NaturalEarthData, photos: dict[str, str] | None = None) -> str:
     if photos is None:
         photos = {}
@@ -613,6 +674,7 @@ def render_poster_map(dataset: TripDataset, geodata: NaturalEarthData, photos: d
         '.sidebar-kicker,.section-title{font-family:Gill Sans,Trebuchet MS,Arial,sans-serif;font-size:4.5px;letter-spacing:1.05px;fill:#7b4e2d}.poster-title{font-family:\'Cinzel\',Georgia,serif;font-size:9.5px;font-weight:bold;fill:#211b14}.sidebar-subtitle,.sidebar-date,.legend-label,.sidebar-body,.summary-detail{font-family:Gill Sans,Trebuchet MS,Arial,sans-serif;font-size:4.5px;fill:#332a20}.summary-detail{font-size:4.5px;fill:#5b4d3d}.timeline-stop{font-family:Gill Sans,Trebuchet MS,Arial,sans-serif;font-size:4.1px;fill:#332a20}.stat-value{font-family:Georgia,Times New Roman,serif;font-size:7.2px;font-weight:bold;fill:#a9402e}.stat-label,.timeline-date{font-family:Gill Sans,Trebuchet MS,Arial,sans-serif;font-size:4px;fill:#5b4d3d}.legend-route{stroke:#a9402e;stroke-width:1.6}',
         '.compass-letter{font-family:Georgia,serif;font-size:4px;fill:#5a4934}',
         '.medallion-leader{stroke:#5a4934;stroke-width:0.4;stroke-dasharray:1.5 1.2}.medallion-label{font-family:\'EB Garamond\',Georgia,serif;font-size:4px;fill:#3a2c18}',
+        '.strip-caption{font-family:\'EB Garamond\',Georgia,serif;font-size:3.2px;fill:#3a2c18}',
         '</style>',
         '<rect class="poster-background" width="594" height="420" />',
         paper_overlay(),
@@ -661,6 +723,7 @@ def render_poster_map(dataset: TripDataset, geodata: NaturalEarthData, photos: d
         '<g id="poster-photo-medallions">',
         *_photo_medallions(dataset, viewport, photos),
         '</g>',
+        *_photo_strip_group(photos),
         '</g>',
         *_sidebar(),
         *_timeline(dataset),
