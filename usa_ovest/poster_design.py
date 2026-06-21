@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+import html as _html
+from itertools import count as _count
 from pathlib import Path
 
 from .assets_fetch import font_face_css
+
+_CLIP_IDS = _count(1)
 
 
 def paper_defs() -> str:
@@ -84,3 +88,33 @@ def font_style_block(fonts_dir: Path | str) -> str:
         if (fonts_dir / filename).exists()
     ]
     return "".join(rules)
+
+
+def photo_medallion(
+    cx: float,
+    cy: float,
+    r: float,
+    data_uri: str,
+    label: str,
+    target: tuple[float, float] | None = None,
+) -> str:
+    clip_id = f"medallion-clip-{next(_CLIP_IDS)}"
+    connector = ""
+    if target is not None:
+        connector = (
+            f'<line class="medallion-leader" x1="{cx:.1f}" y1="{cy:.1f}" '
+            f'x2="{target[0]:.1f}" y2="{target[1]:.1f}"/>'
+        )
+    return (
+        '<g class="photo-medallion">'
+        + connector
+        + f'<clipPath id="{clip_id}"><circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}"/></clipPath>'
+        f'<image href="{data_uri}" x="{cx - r:.1f}" y="{cy - r:.1f}" '
+        f'width="{r * 2:.1f}" height="{r * 2:.1f}" preserveAspectRatio="xMidYMid slice" '
+        f'clip-path="url(#{clip_id})"/>'
+        f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="none" '
+        'stroke="#5a4934" stroke-width="1.1"/>'
+        f'<text class="medallion-label" x="{cx:.1f}" y="{cy + r + 4:.1f}" '
+        f'text-anchor="middle">{_html.escape(label)}</text>'
+        "</g>"
+    )

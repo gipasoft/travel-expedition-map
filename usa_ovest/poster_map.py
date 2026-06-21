@@ -10,7 +10,7 @@ from .classification import normalize_name
 from .dataset import TripDataset
 from .geodata import GeoFeature, NaturalEarthData
 from .models import Coordinate
-from .poster_design import compass_rose, paper_defs, paper_overlay, pine_tree, font_style_block
+from .poster_design import compass_rose, paper_defs, paper_overlay, pine_tree, font_style_block, photo_medallion
 from .projection import project_coordinate, project_parts
 from .render_browser import Runner, render_svg_to_pdf, render_svg_to_png
 from .technical_map import (
@@ -530,7 +530,69 @@ def _timeline(dataset: TripDataset) -> list[str]:
     return lines
 
 
-def render_poster_map(dataset: TripDataset, geodata: NaturalEarthData) -> str:
+_LANDMARK_COORDS: dict[str, Coordinate] = {
+    "half_dome": Coordinate(-119.5332, 37.7459),
+    "yosemite_falls": Coordinate(-119.5965, 37.7566),
+    "golden_gate": Coordinate(-122.4783, 37.8199),
+    "grand_canyon": Coordinate(-112.1129, 36.1069),
+    "antelope_canyon": Coordinate(-111.3743, 36.8619),
+    "bryce": Coordinate(-112.1871, 37.5930),
+    "zion": Coordinate(-112.9479, 37.2982),
+    "monument_valley": Coordinate(-110.1734, 36.9980),
+    "bixby_bridge": Coordinate(-121.9015, 36.3717),
+    "horseshoe_bend": Coordinate(-111.5104, 36.8791),
+    "sequoia": Coordinate(-118.5658, 36.4864),
+    "las_vegas": Coordinate(-115.1398, 36.1699),
+    "death_valley": Coordinate(-116.8656, 36.4632),
+}
+
+# Medallion anchors (cx, cy in map-local coords) for each key, placed around margins
+# so they don't clutter the route.  Only keys that appear in `photos` are rendered.
+_MEDALLION_ANCHORS: dict[str, tuple[float, float]] = {
+    "golden_gate":    (22, 30),
+    "half_dome":      (22, 80),
+    "grand_canyon":   (22, 160),
+    "antelope_canyon":(22, 230),
+    "monument_valley":(22, 300),
+    "horseshoe_bend": (22, 360),
+    "bixby_bridge":   (420, 30),
+    "zion":           (420, 100),
+    "bryce":          (420, 170),
+    "sequoia":        (420, 240),
+    "death_valley":   (420, 310),
+    "las_vegas":      (420, 370),
+    "yosemite_falls": (22, 130),
+}
+
+_MEDALLION_RADIUS = 16.0
+
+
+def _photo_medallions(
+    dataset: TripDataset,
+    viewport: _Viewport,
+    photos: dict[str, str],
+) -> list[str]:
+    result = []
+    for key, data_uri in photos.items():
+        coord = _LANDMARK_COORDS.get(key)
+        anchor = _MEDALLION_ANCHORS.get(key)
+        if coord is None or anchor is None:
+            continue
+        target_x, target_y = viewport.screen(project_coordinate(coord))
+        label = key.replace("_", " ").title()
+        result.append(
+            photo_medallion(
+                anchor[0], anchor[1], _MEDALLION_RADIUS,
+                data_uri, label,
+                target=(target_x, target_y),
+            )
+        )
+    return result
+
+
+def render_poster_map(dataset: TripDataset, geodata: NaturalEarthData, photos: dict[str, str] | None = None) -> str:
+    if photos is None:
+        photos = {}
     viewport = _poster_viewport(dataset, geodata)
     labels = _place_poster_labels(dataset, geodata, viewport)
     lines = [
@@ -550,6 +612,7 @@ def render_poster_map(dataset: TripDataset, geodata: NaturalEarthData) -> str:
         '.major-stop-label{font-family:Georgia,Times New Roman,serif;font-size:6.2px;font-weight:bold;fill:#211b14;paint-order:stroke;stroke:#f5eddc;stroke-width:1.6px}.secondary-stop-label{font-family:Georgia,Times New Roman,serif;font-size:4.5px;fill:#4b4032;opacity:.68;paint-order:stroke;stroke:#f5eddc;stroke-width:.9px}.state-label{font-family:Georgia,Times New Roman,serif;font-size:8px;letter-spacing:1.2px;fill:#7c6b54;opacity:.58;text-transform:uppercase}',
         '.sidebar-kicker,.section-title{font-family:Gill Sans,Trebuchet MS,Arial,sans-serif;font-size:4.5px;letter-spacing:1.05px;fill:#7b4e2d}.poster-title{font-family:\'Cinzel\',Georgia,serif;font-size:9.5px;font-weight:bold;fill:#211b14}.sidebar-subtitle,.sidebar-date,.legend-label,.sidebar-body,.summary-detail{font-family:Gill Sans,Trebuchet MS,Arial,sans-serif;font-size:4.5px;fill:#332a20}.summary-detail{font-size:4.5px;fill:#5b4d3d}.timeline-stop{font-family:Gill Sans,Trebuchet MS,Arial,sans-serif;font-size:4.1px;fill:#332a20}.stat-value{font-family:Georgia,Times New Roman,serif;font-size:7.2px;font-weight:bold;fill:#a9402e}.stat-label,.timeline-date{font-family:Gill Sans,Trebuchet MS,Arial,sans-serif;font-size:4px;fill:#5b4d3d}.legend-route{stroke:#a9402e;stroke-width:1.6}',
         '.compass-letter{font-family:Georgia,serif;font-size:4px;fill:#5a4934}',
+        '.medallion-leader{stroke:#5a4934;stroke-width:0.4;stroke-dasharray:1.5 1.2}.medallion-label{font-family:\'EB Garamond\',Georgia,serif;font-size:4px;fill:#3a2c18}',
         '</style>',
         '<rect class="poster-background" width="594" height="420" />',
         paper_overlay(),
@@ -595,6 +658,9 @@ def render_poster_map(dataset: TripDataset, geodata: NaturalEarthData) -> str:
         '</g>',
         *_major_stop_labels(dataset, viewport),
         *_secondary_stop_labels(dataset, viewport),
+        '<g id="poster-photo-medallions">',
+        *_photo_medallions(dataset, viewport, photos),
+        '</g>',
         '</g>',
         *_sidebar(),
         *_timeline(dataset),

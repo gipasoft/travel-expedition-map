@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from usa_ovest.poster_design import compass_rose, paper_defs, paper_overlay, pine_tree, font_style_block
+from usa_ovest.poster_design import compass_rose, paper_defs, paper_overlay, pine_tree, font_style_block, photo_medallion
 
 
 class PaperTests(unittest.TestCase):
@@ -45,6 +45,17 @@ class FontBlockTests(unittest.TestCase):
     def test_empty_when_missing(self) -> None:
         with TemporaryDirectory() as tmp:
             self.assertEqual(font_style_block(tmp), "")
+
+
+class MedallionTests(unittest.TestCase):
+    def test_medallion_has_clip_image_and_caption(self) -> None:
+        m = photo_medallion(80, 80, 16, "data:image/png;base64,AAA", "Half Dome",
+                            target=(120, 140))
+        self.assertIn('class="photo-medallion"', m)
+        self.assertIn("clipPath", m)
+        self.assertIn('href="data:image/png;base64,AAA"', m)
+        self.assertIn("Half Dome", m)
+        self.assertIn("<line", m)  # connector to target
 
 
 if __name__ == "__main__":

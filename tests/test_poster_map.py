@@ -374,6 +374,16 @@ class PosterMapTests(unittest.TestCase):
         svg = render_poster_map(poster_dataset(), geodata())
         self.assertIn('class="poster-title"', svg)
 
+    def test_render_accepts_photos_and_emits_medallions(self) -> None:
+        photos = {"half_dome": "data:image/png;base64,AAA"}
+        svg = render_poster_map(poster_dataset(), geodata(), photos=photos)
+        self.assertIn('class="photo-medallion"', svg)
+        self.assertIn("data:image/png;base64,AAA", svg)
+
+    def test_render_without_photos_has_no_medallions(self) -> None:
+        svg = render_poster_map(poster_dataset(), geodata())
+        self.assertNotIn('class="photo-medallion"', svg)
+
 
 if __name__ == "__main__":
     unittest.main()
