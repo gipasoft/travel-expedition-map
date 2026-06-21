@@ -58,6 +58,9 @@ RIGHT_W = WIDTH - MARGIN - RIGHT_X            # 126
 BASEMAP_CONTROL: tuple[tuple[Coordinate, float, float], ...] = (
     (Coordinate(-122.42, 37.77), 0.120, 0.400),   # San Francisco (coast)
     (Coordinate(-118.24, 34.05), 0.215, 0.760),   # Los Angeles (coast)
+    (Coordinate(-115.14, 36.17), 0.500, 0.560),   # Las Vegas (central desert)
+    (Coordinate(-112.11, 36.06), 0.665, 0.575),   # Grand Canyon (red plateau)
+    (Coordinate(-112.19, 37.58), 0.720, 0.405),   # Bryce (red plateau, north)
     (Coordinate(-110.17, 36.99), 0.820, 0.440),   # Monument Valley (red plateau)
 )
 
@@ -140,9 +143,18 @@ def _solve3(matrix: list[list[float]], rhs: list[float]) -> tuple[float, float, 
 
 
 def _fit_axis(samples: list[tuple[float, float, float]]) -> tuple[float, float, float]:
-    matrix = [[lon, lat, 1.0] for lon, lat, _ in samples]
-    rhs = [value for _, _, value in samples]
-    return _solve3(matrix, rhs)
+    """Least-squares affine value ~ a*lon + b*lat + c (exact when 3 samples)."""
+    s_ll = sum(lon * lon for lon, _, _ in samples)
+    s_la = sum(lon * lat for lon, lat, _ in samples)
+    s_l = sum(lon for lon, _, _ in samples)
+    s_aa = sum(lat * lat for _, lat, _ in samples)
+    s_a = sum(lat for _, lat, _ in samples)
+    n = float(len(samples))
+    s_lv = sum(lon * value for lon, _, value in samples)
+    s_av = sum(lat * value for _, lat, value in samples)
+    s_v = sum(value for _, _, value in samples)
+    matrix = [[s_ll, s_la, s_l], [s_la, s_aa, s_a], [s_l, s_a, n]]
+    return _solve3(matrix, [s_lv, s_av, s_v])
 
 
 _AFFINE_U = _fit_axis([(c.longitude, c.latitude, u) for c, u, _ in BASEMAP_CONTROL])
@@ -216,29 +228,60 @@ def _date_ddmm(date: str | None) -> str:
 
 # --- layout sections -------------------------------------------------------
 
+def _rule(cx: float, y: float, half: float) -> str:
+    """A centred decorative double rule with a small diamond at each end."""
+    x1, x2 = cx - half, cx + half
+    return (
+        f'<line class="rule" x1="{x1:.1f}" y1="{y:.1f}" x2="{x2:.1f}" y2="{y:.1f}"/>'
+        f'<path class="rule-diamond" d="M {x1:.1f} {y - 1.3:.1f} l 1.3 1.3 l -1.3 1.3 l -1.3 -1.3 Z"/>'
+        f'<path class="rule-diamond" d="M {x2:.1f} {y - 1.3:.1f} l 1.3 1.3 l -1.3 1.3 l -1.3 -1.3 Z"/>'
+    )
+
+
 def _title_band() -> list[str]:
     cx = WIDTH / 2
     return [
         '<g id="title-band">',
         f'<rect x="{TITLE_X}" y="{TITLE_Y}" width="{TITLE_W}" height="{TITLE_H}" '
-        'fill="#f3ead4" stroke="#5a4934" stroke-width="0.5"/>',
-        f'<text class="title-main" x="{cx:.1f}" y="{TITLE_Y + 21:.1f}" text-anchor="middle">'
+        'fill="#efe2c6" stroke="#5a4934" stroke-width="0.6"/>',
+        f'<rect x="{TITLE_X + 2.2:.1f}" y="{TITLE_Y + 2.2:.1f}" width="{TITLE_W - 4.4:.1f}" '
+        f'height="{TITLE_H - 4.4:.1f}" fill="none" stroke="#9c7b4a" stroke-width="0.3"/>',
+        f'<text class="title-main" x="{cx:.1f}" y="{TITLE_Y + 20:.1f}" text-anchor="middle">'
         'USA WESTERN PARKS EXPEDITION 2026</text>',
-        f'<text class="title-sub" x="{cx:.1f}" y="{TITLE_Y + 33:.1f}" text-anchor="middle">'
-        'NATURA &#183; PARCHI &#183; TREKKING &#183; 7&#8211;28 OTTOBRE 2026</text>',
+        _rule(cx, TITLE_Y + 27, 90),
+        f'<text class="title-sub" x="{cx:.1f}" y="{TITLE_Y + 35:.1f}" text-anchor="middle">'
+        'NATURA &#160;&#183;&#160; PARCHI &#160;&#183;&#160; TREKKING &#160;&#183;&#160; 7&#8211;28 OTTOBRE 2026</text>',
         '</g>',
     ]
+
+
+def _panel(x: float, y: float, w: float, h: float) -> str:
+    """Vintage panel with a double frame."""
+    return (
+        f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" '
+        'fill="#f4ead2" stroke="#5a4934" stroke-width="0.6"/>'
+        f'<rect x="{x + 2:.1f}" y="{y + 2:.1f}" width="{w - 4:.1f}" height="{h - 4:.1f}" '
+        'fill="none" stroke="#9c7b4a" stroke-width="0.3"/>'
+    )
+
+
+def _section_header(x: float, y: float, text: str, width: float) -> str:
+    return (
+        f'<text class="col-sub" x="{x:.1f}" y="{y:.1f}">{_esc(text)}</text>'
+        f'<line class="rule" x1="{x:.1f}" y1="{y + 2.2:.1f}" x2="{x + width:.1f}" y2="{y + 2.2:.1f}"/>'
+    )
 
 
 def _itinerary_column(dataset: TripDataset) -> list[str]:
     lines = [
         '<g id="itinerary-column">',
-        f'<rect x="{LEFT_X}" y="{CONTENT_TOP}" width="{LEFT_W}" height="{CONTENT_H}" '
-        'fill="#f7efdd" stroke="#5a4934" stroke-width="0.5"/>',
+        _panel(LEFT_X, CONTENT_TOP, LEFT_W, CONTENT_H),
         f'<text class="col-title" x="{LEFT_X + 7:.1f}" y="{CONTENT_TOP + 13:.1f}">'
         'ITINERARIO</text>',
-        f'<text class="col-subtitle" x="{LEFT_X + 7:.1f}" y="{CONTENT_TOP + 20:.1f}">'
+        f'<text class="col-subtitle" x="{LEFT_X + 7:.1f}" y="{CONTENT_TOP + 19:.1f}">'
         'giorno per giorno</text>',
+        f'<line class="rule" x1="{LEFT_X + 7:.1f}" y1="{CONTENT_TOP + 23:.1f}" '
+        f'x2="{LEFT_X + LEFT_W - 7:.1f}" y2="{CONTENT_TOP + 23:.1f}"/>',
     ]
     entries = dataset.timeline
     top = CONTENT_TOP + 30
@@ -365,30 +408,32 @@ def _map_medallions(fit: _ImageFit | _MapFit, photos: dict[str, str]) -> list[st
 
 def _synthesis_column(dataset: TripDataset, geodata: NaturalEarthData) -> list[str]:
     x = RIGHT_X + 8
+    rule_w = RIGHT_W - 16
     lines = [
         '<g id="synthesis-column">',
-        f'<rect x="{RIGHT_X}" y="{CONTENT_TOP}" width="{RIGHT_W}" height="{CONTENT_H}" '
-        'fill="#f7efdd" stroke="#5a4934" stroke-width="0.5"/>',
+        _panel(RIGHT_X, CONTENT_TOP, RIGHT_W, CONTENT_H),
         f'<text class="col-title" x="{x:.1f}" y="{CONTENT_TOP + 13:.1f}">IL VIAGGIO</text>',
         f'<text class="col-title" x="{x:.1f}" y="{CONTENT_TOP + 22:.1f}">IN SINTESI</text>',
+        f'<line class="rule" x1="{x:.1f}" y1="{CONTENT_TOP + 26:.1f}" '
+        f'x2="{x + rule_w:.1f}" y2="{CONTENT_TOP + 26:.1f}"/>',
     ]
     stats = [("22", "giorni"), ("~5000", "km"), ("4", "stati"),
              ("21", "pernottamenti"), ("8", "parchi nazionali")]
-    y = CONTENT_TOP + 38
+    y = CONTENT_TOP + 39
     for value, label in stats:
         lines.append(f'<text class="stat-value" x="{x:.1f}" y="{y:.1f}">{value} '
                      f'<tspan class="stat-label">{label}</tspan></text>')
-        y += 12
+        y += 11.5
     y += 4
-    lines.append(f'<text class="col-sub" x="{x:.1f}" y="{y:.1f}">NATIONAL PARKS</text>')
+    lines.append(_section_header(x, y, "NATIONAL PARKS", rule_w))
     y += 9
     for park in NATIONAL_PARKS:
         lines.append(f'<text class="syn-body" x="{x:.1f}" y="{y:.1f}">&#8226; {_esc(park)}</text>')
-        y += 7.5
+        y += 7
     lines.append(f'<text class="syn-body" x="{x:.1f}" y="{y:.1f}">+ Monument Valley Tribal Park</text>')
     y += 14
-    lines.append(f'<text class="col-sub" x="{x:.1f}" y="{y:.1f}">STATI VISITATI</text>')
-    lines.append(mini_usa(geodata.states, x, y + 4, 40))
+    lines.append(_section_header(x, y, "STATI VISITATI", rule_w))
+    lines.append(mini_usa(geodata.states, x, y + 5, 42))
     lines.append('</g>')
     return lines
 
@@ -396,9 +441,8 @@ def _synthesis_column(dataset: TripDataset, geodata: NaturalEarthData) -> list[s
 def _bottom_strip(photos: dict[str, str]) -> list[str]:
     lines = [
         '<g id="bottom-strip">',
-        f'<rect x="{MARGIN}" y="{STRIP_Y}" width="{WIDTH - 2 * MARGIN}" height="{STRIP_H}" '
-        'fill="#f3ead4" stroke="#5a4934" stroke-width="0.5"/>',
-        f'<text class="col-sub" x="{MARGIN + 6:.1f}" y="{STRIP_Y + 9:.1f}">'
+        _panel(MARGIN, STRIP_Y, WIDTH - 2 * MARGIN, STRIP_H),
+        f'<text class="col-sub" x="{MARGIN + 6:.1f}" y="{STRIP_Y + 10:.1f}">'
         'I MOMENTI IMPERDIBILI</text>',
     ]
     entries = [(photos[k], DISPLAY_NAMES.get(k, k)) for k in STRIP_KEYS if k in photos]
@@ -413,12 +457,14 @@ def _style() -> str:
     return (
         '<style>'
         + font_style_block(FONTS_DIR)
-        + ".title-main{font-family:'Cinzel',Georgia,serif;font-size:17px;font-weight:700;"
-        "letter-spacing:1px;fill:#241f19}"
-        ".title-sub{font-family:'EB Garamond',Georgia,serif;font-size:5px;letter-spacing:2px;fill:#7b4e2d}"
-        ".col-title{font-family:'Cinzel',Georgia,serif;font-size:7px;font-weight:700;fill:#241f19}"
+        + ".title-main{font-family:'Cinzel',Georgia,serif;font-size:18px;font-weight:700;"
+        "letter-spacing:2.2px;fill:#241f19}"
+        ".title-sub{font-family:'EB Garamond',Georgia,serif;font-size:4.6px;letter-spacing:3px;fill:#7b4e2d}"
+        ".col-title{font-family:'Cinzel',Georgia,serif;font-size:7px;font-weight:700;letter-spacing:0.8px;fill:#241f19}"
         ".col-subtitle{font-family:'EB Garamond',Georgia,serif;font-size:4.2px;font-style:italic;fill:#7b4e2d}"
         ".col-sub{font-family:'Cinzel',Georgia,serif;font-size:5px;font-weight:700;fill:#7b4e2d;letter-spacing:0.6px}"
+        ".rule{stroke:#9c7b4a;stroke-width:0.4}"
+        ".rule-diamond{fill:#9c7b4a}"
         ".itin-num-bg{fill:#f0c84b;stroke:#33291b;stroke-width:0.5}"
         ".itin-num{font-family:'EB Garamond',Georgia,serif;font-size:4px;font-weight:bold;fill:#1f1a13}"
         ".itin-date{font-family:'EB Garamond',Georgia,serif;font-size:4px;fill:#a9402e;font-weight:bold}"
