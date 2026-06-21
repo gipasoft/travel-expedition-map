@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from usa_ovest.assets_fetch import PhotoEntry, download_photos, load_photo_manifest
+from usa_ovest.assets_fetch import PhotoEntry, download_photos, image_data_uri, font_face_css, load_photo_manifest
 
 MANIFEST = Path(__file__).resolve().parent.parent / "assets/photos/manifest.json"
 
@@ -20,6 +20,25 @@ class PhotoManifestTests(unittest.TestCase):
             self.assertTrue(entry.license, entry.key)
             self.assertTrue(entry.attribution, entry.key)
             self.assertTrue(entry.filename.endswith((".jpg", ".jpeg", ".png")), entry.key)
+
+
+class EmbeddingTests(unittest.TestCase):
+    def test_image_data_uri_is_base64_png(self) -> None:
+        with TemporaryDirectory() as tmp:
+            p = Path(tmp) / "x.png"
+            p.write_bytes(b"\x89PNG\r\n\x1a\n")
+            uri = image_data_uri(p)
+            self.assertTrue(uri.startswith("data:image/png;base64,"))
+
+    def test_font_face_embeds_woff2(self) -> None:
+        with TemporaryDirectory() as tmp:
+            p = Path(tmp) / "Cinzel.woff2"
+            p.write_bytes(b"wOF2fake")
+            css = font_face_css("Cinzel", p, weight="700")
+            self.assertIn("@font-face", css)
+            self.assertIn("font-family:'Cinzel'", css.replace(" ", ""))
+            self.assertIn("font-weight:700", css.replace(" ", ""))
+            self.assertIn("data:font/woff2;base64,", css)
 
 
 class DownloadPhotosTests(unittest.TestCase):
