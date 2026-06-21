@@ -10,6 +10,7 @@ from .classification import normalize_name
 from .dataset import TripDataset
 from .geodata import GeoFeature, NaturalEarthData
 from .models import Coordinate
+from .poster_design import paper_defs, paper_overlay
 from .projection import project_coordinate, project_parts
 from .render_browser import Runner, render_svg_to_pdf, render_svg_to_png
 from .technical_map import (
@@ -540,6 +541,7 @@ def render_poster_map(dataset: TripDataset, geodata: NaturalEarthData) -> str:
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<svg xmlns="http://www.w3.org/2000/svg" width="594mm" height="420mm" viewBox="0 0 594 420" data-phase="3" data-projection="EPSG:5070">',
+        paper_defs(),
         '<title>USA WESTERN PARKS EXPEDITION 2026</title>',
         '<desc>California - Nevada - Arizona - Utah; 7-28 October 2026; 22 giorni; circa 5000 km; 4 stati; 8 National Parks + Monument Valley Tribal Park; 21 pernottamenti.</desc>',
         '<style>',
@@ -553,6 +555,7 @@ def render_poster_map(dataset: TripDataset, geodata: NaturalEarthData) -> str:
         '.sidebar-kicker,.section-title{font-family:Gill Sans,Trebuchet MS,Arial,sans-serif;font-size:4.5px;letter-spacing:1.05px;fill:#7b4e2d}.sidebar-title{font-family:Georgia,Times New Roman,serif;font-size:9.5px;font-weight:bold;fill:#211b14}.sidebar-subtitle,.sidebar-date,.legend-label,.sidebar-body,.summary-detail{font-family:Gill Sans,Trebuchet MS,Arial,sans-serif;font-size:4.5px;fill:#332a20}.summary-detail{font-size:4.5px;fill:#5b4d3d}.timeline-stop{font-family:Gill Sans,Trebuchet MS,Arial,sans-serif;font-size:4.1px;fill:#332a20}.stat-value{font-family:Georgia,Times New Roman,serif;font-size:7.2px;font-weight:bold;fill:#a9402e}.stat-label,.timeline-date{font-family:Gill Sans,Trebuchet MS,Arial,sans-serif;font-size:4px;fill:#5b4d3d}.legend-route{stroke:#a9402e;stroke-width:1.6}',
         '</style>',
         '<rect class="poster-background" width="594" height="420" />',
+        paper_overlay(),
         '<rect class="poster-paper-grain" x="4" y="4" width="586" height="412" />',
         f'<rect class="map-frame" x="{MAP_X}" y="{MAP_Y}" width="{MAP_WIDTH}" height="{MAP_HEIGHT}" />',
         f'<g id="poster-map" data-map-share="75" data-map-width="{MAP_WIDTH}" data-outer-margin="{OUTER_MARGIN}" data-scale-polish="{MAP_SCALE_POLISH:.2f}" transform="translate({MAP_X} {MAP_Y})">',

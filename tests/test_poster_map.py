@@ -360,6 +360,11 @@ class PosterMapTests(unittest.TestCase):
         self.assertTrue(signatures["map-poster.pdf"].startswith(b"%PDF"))
         self.assertEqual(signatures["map-poster.png"], b"\x89PNG\r\n\x1a\n")
 
+    def test_poster_has_paper_texture_and_frame(self) -> None:
+        svg = render_poster_map(poster_dataset(), geodata())
+        self.assertIn("feTurbulence", svg)
+        self.assertIn("url(#paper-vignette)", svg)
+
 
 if __name__ == "__main__":
     unittest.main()
