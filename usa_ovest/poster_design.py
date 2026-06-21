@@ -29,3 +29,40 @@ def paper_overlay() -> str:
         '<rect x="13" y="13" width="568" height="394" fill="none" '
         'stroke="#5a4934" stroke-width="0.4"/>'
     )
+
+
+def compass_rose(cx: float, cy: float, r: float) -> str:
+    inner = r * 0.32
+    points = []
+    for angle_deg, char, dx, dy in ((0, "N", 0, -r - 3), (90, "E", r + 3, 0),
+                                    (180, "S", 0, r + 6), (270, "W", -r - 3, 0)):
+        points.append(f'<text class="compass-letter" x="{cx + dx:.1f}" '
+                      f'y="{cy + dy:.1f}" text-anchor="middle">{char}</text>')
+    star = (
+        f'M {cx:.1f} {cy - r:.1f} L {cx + inner:.1f} {cy - inner:.1f} '
+        f'L {cx + r:.1f} {cy:.1f} L {cx + inner:.1f} {cy + inner:.1f} '
+        f'L {cx:.1f} {cy + r:.1f} L {cx - inner:.1f} {cy + inner:.1f} '
+        f'L {cx - r:.1f} {cy:.1f} L {cx - inner:.1f} {cy - inner:.1f} Z'
+    )
+    return (
+        '<g class="compass-rose">'
+        f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r + 4:.1f}" fill="none" '
+        'stroke="#7c6b54" stroke-width="0.5"/>'
+        f'<path d="{star}" fill="#9c6b3b" stroke="#5a4934" stroke-width="0.4"/>'
+        + "".join(points) +
+        "</g>"
+    )
+
+
+def pine_tree(cx: float, cy: float, scale: float = 1.0) -> str:
+    s = scale
+    trunk = (f'<rect x="{cx - 0.6 * s:.1f}" y="{cy:.1f}" width="{1.2 * s:.1f}" '
+             f'height="{1.8 * s:.1f}" fill="#5a3a22"/>')
+    foliage = (f'M {cx:.1f} {cy - 6 * s:.1f} L {cx + 3 * s:.1f} {cy:.1f} '
+               f'L {cx - 3 * s:.1f} {cy:.1f} Z')
+    return (
+        '<g class="poster-pine">'
+        + trunk +
+        f'<path d="{foliage}" fill="#56865a" stroke="#2d5636" stroke-width="0.4"/>'
+        "</g>"
+    )

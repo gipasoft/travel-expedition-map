@@ -10,7 +10,7 @@ from .classification import normalize_name
 from .dataset import TripDataset
 from .geodata import GeoFeature, NaturalEarthData
 from .models import Coordinate
-from .poster_design import paper_defs, paper_overlay
+from .poster_design import compass_rose, paper_defs, paper_overlay, pine_tree
 from .projection import project_coordinate, project_parts
 from .render_browser import Runner, render_svg_to_pdf, render_svg_to_png
 from .technical_map import (
@@ -115,18 +115,12 @@ def _park_markers(dataset: TripDataset, viewport: _Viewport) -> list[str]:
         ):
             continue
         x, y = viewport.screen(project_coordinate(coordinate))
-        markers.append(
-            f'<path class="poster-national-park" d="M {x:.2f} {y - 3.8:.2f} '
-            f'L {x + 3.8:.2f} {y + 3.4:.2f} L {x - 3.8:.2f} {y + 3.4:.2f} Z" />'
-        )
+        markers.append(pine_tree(x, y, 1.1))
     for label in dataset.technical_labels:
         if label.kind != "national_park":
             continue
         x, y = viewport.screen(project_coordinate(label.fallback))
-        markers.append(
-            f'<path class="poster-national-park" d="M {x:.2f} {y - 3.8:.2f} '
-            f'L {x + 3.8:.2f} {y + 3.4:.2f} L {x - 3.8:.2f} {y + 3.4:.2f} Z" />'
-        )
+        markers.append(pine_tree(x, y, 1.1))
     return markers
 
 
@@ -553,6 +547,7 @@ def render_poster_map(dataset: TripDataset, geodata: NaturalEarthData) -> str:
         '.poster-stop-label,.poster-highlight-label,.poster-national-park-label{font-family:Georgia,Times New Roman,serif;font-size:5px;fill:#241f19}.poster-national-park-label{font-size:5.6px;font-weight:bold;fill:#315c39}.poster-highlight-label{font-size:4.6px}.poster-stop-label{font-size:5.2px;font-weight:bold}',
         '.major-stop-label{font-family:Georgia,Times New Roman,serif;font-size:6.2px;font-weight:bold;fill:#211b14;paint-order:stroke;stroke:#f5eddc;stroke-width:1.6px}.secondary-stop-label{font-family:Georgia,Times New Roman,serif;font-size:4.5px;fill:#4b4032;opacity:.68;paint-order:stroke;stroke:#f5eddc;stroke-width:.9px}.state-label{font-family:Georgia,Times New Roman,serif;font-size:8px;letter-spacing:1.2px;fill:#7c6b54;opacity:.58;text-transform:uppercase}',
         '.sidebar-kicker,.section-title{font-family:Gill Sans,Trebuchet MS,Arial,sans-serif;font-size:4.5px;letter-spacing:1.05px;fill:#7b4e2d}.sidebar-title{font-family:Georgia,Times New Roman,serif;font-size:9.5px;font-weight:bold;fill:#211b14}.sidebar-subtitle,.sidebar-date,.legend-label,.sidebar-body,.summary-detail{font-family:Gill Sans,Trebuchet MS,Arial,sans-serif;font-size:4.5px;fill:#332a20}.summary-detail{font-size:4.5px;fill:#5b4d3d}.timeline-stop{font-family:Gill Sans,Trebuchet MS,Arial,sans-serif;font-size:4.1px;fill:#332a20}.stat-value{font-family:Georgia,Times New Roman,serif;font-size:7.2px;font-weight:bold;fill:#a9402e}.stat-label,.timeline-date{font-family:Gill Sans,Trebuchet MS,Arial,sans-serif;font-size:4px;fill:#5b4d3d}.legend-route{stroke:#a9402e;stroke-width:1.6}',
+        '.compass-letter{font-family:Georgia,serif;font-size:4px;fill:#5a4934}',
         '</style>',
         '<rect class="poster-background" width="594" height="420" />',
         paper_overlay(),
@@ -571,6 +566,7 @@ def render_poster_map(dataset: TripDataset, geodata: NaturalEarthData) -> str:
         *(_feature_path(feature, viewport, "poster-state") for feature in geodata.states),
         '</g>',
         *_state_labels(viewport),
+        compass_rose(MAP_WIDTH - 30, 34, 12),
         '<g id="poster-route-layer">',
         *_route_paths(dataset, viewport),
         '</g>',

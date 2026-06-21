@@ -365,6 +365,11 @@ class PosterMapTests(unittest.TestCase):
         self.assertIn("feTurbulence", svg)
         self.assertIn("url(#paper-vignette)", svg)
 
+    def test_poster_has_compass_and_pine_parks(self) -> None:
+        svg = render_poster_map(cleanup_dataset(), geodata())
+        self.assertIn('class="compass-rose"', svg)
+        self.assertIn('class="poster-pine"', svg)
+
 
 if __name__ == "__main__":
     unittest.main()

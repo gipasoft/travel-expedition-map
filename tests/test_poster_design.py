@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from usa_ovest.poster_design import paper_defs, paper_overlay
+from usa_ovest.poster_design import compass_rose, paper_defs, paper_overlay, pine_tree
 
 
 class PaperTests(unittest.TestCase):
@@ -17,6 +17,18 @@ class PaperTests(unittest.TestCase):
         self.assertIn('width="594"', overlay)
         self.assertIn('height="420"', overlay)
         self.assertIn("url(#paper-grain)", overlay)
+
+
+class GlyphTests(unittest.TestCase):
+    def test_compass_rose_has_group_and_cardinals(self) -> None:
+        rose = compass_rose(100, 100, 18)
+        self.assertIn('class="compass-rose"', rose)
+        self.assertIn(">N<", rose)
+
+    def test_pine_tree_is_a_group(self) -> None:
+        tree = pine_tree(50, 60, 1.0)
+        self.assertIn('class="poster-pine"', tree)
+        self.assertIn("<path", tree)
 
 
 if __name__ == "__main__":
