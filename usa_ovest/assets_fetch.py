@@ -60,6 +60,26 @@ def font_face_css(
     )
 
 
+def build_photo_data_uris(
+    manifest_path: Path | str,
+    cache_dir: Path | str,
+    downloader: Downloader = _default_downloader,
+) -> dict[str, str]:
+    entries = load_photo_manifest(manifest_path)
+    cache = Path(cache_dir)
+    cache.mkdir(parents=True, exist_ok=True)
+    uris: dict[str, str] = {}
+    for entry in entries:
+        destination = cache / entry.filename
+        try:
+            if not destination.exists():
+                downloader(entry.url, destination)
+            uris[entry.key] = image_data_uri(destination)
+        except OSError:
+            continue
+    return uris
+
+
 def download_photos(
     entries: tuple[PhotoEntry, ...],
     cache_dir: Path | str,

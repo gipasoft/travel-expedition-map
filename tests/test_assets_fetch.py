@@ -4,7 +4,14 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from usa_ovest.assets_fetch import PhotoEntry, download_photos, image_data_uri, font_face_css, load_photo_manifest
+from usa_ovest.assets_fetch import (
+    PhotoEntry,
+    build_photo_data_uris,
+    download_photos,
+    image_data_uri,
+    font_face_css,
+    load_photo_manifest,
+)
 
 MANIFEST = Path(__file__).resolve().parent.parent / "assets/photos/manifest.json"
 
@@ -39,6 +46,29 @@ class EmbeddingTests(unittest.TestCase):
             self.assertIn("font-family:'Cinzel'", css.replace(" ", ""))
             self.assertIn("font-weight:700", css.replace(" ", ""))
             self.assertIn("data:font/woff2;base64,", css)
+
+
+class BuildDataUrisTests(unittest.TestCase):
+    def test_builds_uris_and_skips_failures(self) -> None:
+        with TemporaryDirectory() as tmp:
+            manifest = Path(tmp) / "manifest.json"
+            manifest.write_text(
+                '[{"key":"ok","landmark":"L","url":"https://x/ok.png",'
+                '"license":"CC0","attribution":"a","filename":"ok.png"},'
+                '{"key":"bad","landmark":"L","url":"https://x/bad.png",'
+                '"license":"CC0","attribution":"a","filename":"bad.png"}]',
+                encoding="utf-8")
+
+            def fake(url: str, dest: Path) -> None:
+                if "ok" in url:
+                    dest.write_bytes(b"\x89PNG\r\n\x1a\n")
+                else:
+                    raise OSError("network down")
+
+            uris = build_photo_data_uris(manifest, tmp, downloader=fake)
+            self.assertIn("ok", uris)
+            self.assertNotIn("bad", uris)
+            self.assertTrue(uris["ok"].startswith("data:image/png;base64,"))
 
 
 class DownloadPhotosTests(unittest.TestCase):

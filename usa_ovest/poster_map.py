@@ -977,6 +977,7 @@ def write_poster_map(
     dataset: TripDataset,
     geodata: NaturalEarthData,
     output_dir: Path | str,
+    photos: dict[str, str] | None = None,
 ) -> tuple[Path, Path, Path]:
     output = Path(output_dir)
     output.mkdir(parents=True, exist_ok=True)
@@ -984,7 +985,7 @@ def write_poster_map(
     pdf_path = output / "map-poster.pdf"
     png_path = output / "map-poster.png"
     viewport = _poster_viewport(dataset, geodata)
-    svg_path.write_text(render_poster_map(dataset, geodata), encoding="utf-8")
+    svg_path.write_text(render_poster_map(dataset, geodata, photos=photos), encoding="utf-8")
     _write_pdf(pdf_path, dataset, geodata, viewport)
     _write_png(png_path, dataset, geodata, viewport)
     return svg_path, pdf_path, png_path
@@ -997,13 +998,14 @@ def write_poster_browser(
     *,
     browser: Path,
     runner: Runner | None = None,
+    photos: dict[str, str] | None = None,
 ) -> tuple[Path, Path, Path]:
     output = Path(output_dir)
     output.mkdir(parents=True, exist_ok=True)
     svg_path = output / "map-poster.svg"
     png_path = output / "map-poster.png"
     pdf_path = output / "map-poster.pdf"
-    svg_path.write_text(render_poster_map(dataset, geodata), encoding="utf-8")
+    svg_path.write_text(render_poster_map(dataset, geodata, photos=photos), encoding="utf-8")
     kwargs: dict = {} if runner is None else {"runner": runner}
     render_svg_to_png(svg_path, png_path, browser=browser, **kwargs)
     render_svg_to_pdf(svg_path, pdf_path, browser=browser, **kwargs)

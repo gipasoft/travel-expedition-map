@@ -4,6 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from .assets_fetch import build_photo_data_uris
 from .classification import classify_placemarks
 from .config import ConfigError, load_config
 from .dataset import DatasetError, TripDataset, build_dataset
@@ -13,6 +14,8 @@ from .poster_map import write_poster_browser, write_poster_map
 from .render_browser import find_browser
 from .reporting import write_reports
 from .technical_map import write_technical_map
+
+MANIFEST_PATH = Path(__file__).resolve().parent.parent / "assets/photos/manifest.json"
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -40,6 +43,12 @@ def _parser() -> argparse.ArgumentParser:
         "--map-output",
         type=Path,
         help="Directory for map-technical.svg/pdf/png; defaults to the dataset output parent",
+    )
+    parser.add_argument(
+        "--photos-cache",
+        type=Path,
+        default=Path("assets/photos"),
+        help="Directory for cached landmark photo files",
     )
     parser.add_argument(
         "--no-browser-render",
@@ -83,13 +92,18 @@ def main(argv: list[str] | None = None) -> int:
             if arguments.technical_map:
                 technical_paths = write_technical_map(dataset, geodata, map_output)
             if arguments.poster_map:
+                try:
+                    photos = build_photo_data_uris(MANIFEST_PATH, arguments.photos_cache)
+                except Exception as photo_error:
+                    print(f"Warning: could not load photos: {photo_error}", file=sys.stderr)
+                    photos = {}
                 browser = None if arguments.no_browser_render else find_browser()
                 if browser is not None:
                     poster_paths = write_poster_browser(
-                        dataset, geodata, map_output, browser=browser
+                        dataset, geodata, map_output, browser=browser, photos=photos
                     )
                 else:
-                    poster_paths = write_poster_map(dataset, geodata, map_output)
+                    poster_paths = write_poster_map(dataset, geodata, map_output, photos=photos)
     except (KmzParseError, ConfigError, DatasetError, OSError, ValueError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 2
