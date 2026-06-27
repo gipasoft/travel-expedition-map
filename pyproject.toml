@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "travel-expedition-map"
+version = "0.1.0"
+description = "KMZ-to-dataset and A2 expedition poster generator for the USA West trip."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+usa-ovest = "usa_ovest.cli:main"
+
+[tool.setuptools]
+packages = ["usa_ovest"]

@@ -3,6 +3,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import subprocess
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -157,7 +158,8 @@ class CliTests(unittest.TestCase):
             map_output = root / "output"
             cache = write_geodata_cache(root / "natural-earth")
             stdout = io.StringIO()
-            with contextlib.redirect_stdout(stdout):
+            with contextlib.redirect_stdout(stdout), \
+                 mock.patch("usa_ovest.cli.find_browser", return_value=None):
                 result = main(
                     [
                         "--kmz",
@@ -177,6 +179,36 @@ class CliTests(unittest.TestCase):
         self.assertEqual(result, 0)
         self.assertEqual(generated, ["map-poster.pdf", "map-poster.png", "map-poster.svg"])
         self.assertIn("Generated 3 poster map files", stdout.getvalue())
+
+    def test_cli_generates_background_poster(self) -> None:
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            kmz = write_kmz(root, sample_body())
+            config = write_cli_config(root / "config.json")
+            output = root / "output" / "data"
+            map_output = root / "output"
+            stdout = io.StringIO()
+            with contextlib.redirect_stdout(stdout):
+                result = main(
+                    [
+                        "--kmz",
+                        str(kmz),
+                        "--config",
+                        str(config),
+                        "--output",
+                        str(output),
+                        "--background-poster",
+                        "--map-output",
+                        str(map_output),
+                    ]
+                )
+            generated = sorted(path.name for path in map_output.iterdir() if path.is_file())
+        self.assertEqual(result, 0)
+        self.assertEqual(
+            generated,
+            ["map-background-poster.pdf", "map-background-poster.png", "map-background-poster.svg"],
+        )
+        self.assertIn("Generated 3 background poster files", stdout.getvalue())
 
     def _run_main_with_poster(self, tmp: Path, extra_args: list[str] | None = None) -> int:
         """Run main() with --poster-map, patching geodata so no network is used."""
@@ -230,6 +262,27 @@ class CliTests(unittest.TestCase):
         self.assertFalse(png_mock.called)
         self.assertFalse(pdf_mock.called)
         self.assertTrue(write_mock.called)
+
+    def test_poster_map_falls_back_when_browser_render_fails(self) -> None:
+        """If Chrome/Edge is present but crashes, the CLI still writes legacy poster outputs."""
+        with TemporaryDirectory() as directory:
+            tmp = Path(directory)
+            with mock.patch("usa_ovest.cli.find_browser", return_value=Path("chrome.exe")), \
+                 mock.patch("usa_ovest.cli.write_poster_browser") as browser_mock, \
+                 mock.patch("usa_ovest.cli.write_poster_map") as write_mock:
+                browser_mock.side_effect = subprocess.CalledProcessError(1, ["chrome.exe"])
+                write_mock.return_value = (
+                    Path("map-poster.svg"),
+                    Path("map-poster.pdf"),
+                    Path("map-poster.png"),
+                )
+                stderr = io.StringIO()
+                with contextlib.redirect_stderr(stderr):
+                    exit_code = self._run_main_with_poster(tmp)
+        self.assertEqual(exit_code, 0)
+        self.assertTrue(browser_mock.called)
+        self.assertTrue(write_mock.called)
+        self.assertIn("browser render failed", stderr.getvalue())
 
 
 if __name__ == "__main__":
